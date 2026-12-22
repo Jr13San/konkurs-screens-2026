@@ -156,23 +156,22 @@
 <script>
   // УКАЖИТЕ ЗДЕСЬ ТОЧНЫЕ ИМЕНА ВАШИХ ФАЙЛОВ ПО ПОРЯДКУ
   const slides = [
-    "01.png",  // Вводный слайд
-    "02.png",  // Работа 1 (блюр + текст)
-    "03.png", // Работа 1 (оригинал)
-    "04.png",  // Работа 2 (блюр + текст)
-    "05.png", // Работа 2 (скрин 1)
-    "06.png", // Работа 2 (скрин 2)
-    "07.png",  // Работа 3 (блюр + текст)
-    "08.png", // Работа 3 (оригинал)
-    "09.png",  // Работа 4 (блюр + текст)
-    "10.png", // Работа 4 (оригинал)
-    "11.png",  // Внеконкурсная (блюр + текст)
-    "12.png", // Внеконкурсная (скрин 1)
-    "13.png", // Внеконкурсная (скрин 2)
-    "14.png",
-	"15.png",
-	"16.png",
-	"17.png" // Финальный слайд
+    "01.jpg",  // Вводный слайд
+    "02.jpg",  // Работа 1 (блюр + текст)
+    "03.webp", // Работа 1 (оригинал)
+    "04.jpg",  // Работа 2 (блюр + текст)
+    "05.webp", // Работа 2 (скрин 1)
+    "06.jpg", // Работа 2 (скрин 2)
+    "07.webp",  // Работа 3 (блюр + текст)
+    "08.jpg", // Работа 3 (оригинал)
+    "09.webp",  // Работа 4 (блюр + текст)
+    "10.jpg", // Работа 4 (оригинал)
+    "11.webp",  // Внеконкурсная (блюр + текст)
+    "12.jpg", // Внеконкурсная (скрин 1)
+    "13.jpg", // Внеконкурсная (скрин 2)
+    "14.webp",
+	"15.jpg",
+	"16.webp"
   ];
 
   let currentIndex = 0;
@@ -185,25 +184,6 @@
   const loaderText = document.getElementById('loader-text');
   const progressFill = document.getElementById('progress-fill');
 
-  // Предзагрузка всех картинок в оперативную память
-  /*
-  slides.forEach((src, index) => {
-    const img = new Image();
-    img.src = src;
-    img.onload = img.onerror = () => {
-      loadedCount++;
-      const percent = Math.round((loadedCount / slides.length) * 100);
-      loaderText.textContent = `Загрузка работ: ${percent}%`;
-      progressFill.style.width = `${percent}%`;
-
-      if (loadedCount === slides.length) {
-        showSlide(0);
-        setTimeout(() => loaderEl.classList.add('hidden'), 200);
-      }
-    };
-    cachedImages[index] = img;
-  });
-  */
   
   const bgLoaderEl = document.getElementById('bg-loader');
   const bgLoaderSep = document.getElementById('bg-loader-sep');

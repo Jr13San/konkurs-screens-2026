@@ -136,15 +136,21 @@
 <button id="prev-btn" class="ui-element nav-btn" title="Назад (<)">&#10094;</button>
 <button id="next-btn" class="ui-element nav-btn" title="Вперёд (>)">&#10095;</button>
 
+<div id="slide-spinner" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15,15,15,0.8); padding: 12px 24px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); font-size: 15px; z-index: 5;">
+  Загрузка слайда...
+</div>
+
 <div id="bottom-bar" class="ui-element">
   <span id="counter">1 / 17</span>
+  <span id="bg-loader-sep">|</span>
+  <span id="bg-loader" style="color: #aaa; font-size: 13px;">Загрузка галереи: 0%</span>
   <span>|</span>
   <button id="fs-btn" title="Полный экран (F)">
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-  </svg>
-  На весь экран
-</button>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+    </svg>
+    На весь экран
+  </button>
 </div>
 
 <script>
@@ -180,6 +186,7 @@
   const progressFill = document.getElementById('progress-fill');
 
   // Предзагрузка всех картинок в оперативную память
+  /*
   slides.forEach((src, index) => {
     const img = new Image();
     img.src = src;
@@ -196,19 +203,69 @@
     };
     cachedImages[index] = img;
   });
+  */
+  
+  const bgLoaderEl = document.getElementById('bg-loader');
+  const bgLoaderSep = document.getElementById('bg-loader-sep');
+  const slideSpinner = document.getElementById('slide-spinner');
+  const loadedFlags = new Array(slides.length).fill(false);
+
+  // Мгновенный старт с 1-го слайда и фоновая докачка остальных
+  slides.forEach((src, index) => {
+    const img = new Image();
+    img.src = src;
+    img.onload = img.onerror = () => {
+      loadedFlags[index] = true;
+      loadedCount++;
+      const percent = Math.round((loadedCount / slides.length) * 100);
+      
+      loaderText.textContent = `Загрузка галереи: ${percent}%`;
+      progressFill.style.width = `${percent}%`;
+      bgLoaderEl.textContent = `Загрузка галереи: ${percent}%`;
+
+      // Скрываем стартовый экран сразу после загрузки 1-го слайда
+      if (index === 0) {
+        showSlide(0);
+        setTimeout(() => loaderEl.classList.add('hidden'), 150);
+      }
+
+      // Если зритель сейчас смотрит именно этот слайд и ждал его — убираем плашку ожидания
+      if (currentIndex === index) {
+        slideSpinner.style.display = 'none';
+        imgEl.style.opacity = '1';
+      }
+
+      // Когда вся галерея загружена на 100% — убираем индикатор из нижней панели
+      if (loadedCount === slides.length) {
+        setTimeout(() => {
+          bgLoaderEl.style.display = 'none';
+          bgLoaderSep.style.display = 'none';
+        }, 1000);
+      }
+    };
+    cachedImages[index] = img;
+  });
 
   function showSlide(index) {
     if (index < 0) index = 0;
     if (index >= slides.length) index = slides.length - 1;
     currentIndex = index;
 
-    imgEl.style.opacity = '0.2';
-    setTimeout(() => {
-      imgEl.src = cachedImages[currentIndex].src;
-      imgEl.style.opacity = '1';
-    }, 100);
-
     counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+
+    if (loadedFlags[currentIndex]) {
+      slideSpinner.style.display = 'none';
+      imgEl.style.opacity = '0.2';
+      setTimeout(() => {
+        imgEl.src = cachedImages[currentIndex].src;
+        imgEl.style.opacity = '1';
+      }, 100);
+    } else {
+      // Если слайд ещё в пути по сети — показываем статус ожидания
+      imgEl.style.opacity = '0.15';
+      slideSpinner.style.display = 'block';
+      imgEl.src = cachedImages[currentIndex].src;
+    }
   }
 
   // Управление кнопками и клавиатурой

@@ -2,10 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Конкурс скриншотов «Старое и новое» (2026 г.)</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+  * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
     background: #000;
     color: #fff;
@@ -18,7 +18,7 @@
     justify-content: center;
   }
 
-  /* Экран предзагрузки */
+  /* Стартовый экран загрузки первого кадра */
   #loader {
     position: fixed;
     inset: 0;
@@ -28,15 +28,15 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.4s ease;
+    transition: opacity 0.35s ease;
   }
   #loader.hidden { opacity: 0; pointer-events: none; }
   .progress-bar {
-    width: 280px;
+    width: 260px;
     height: 4px;
     background: #222;
     border-radius: 2px;
-    margin-top: 16px;
+    margin-top: 14px;
     overflow: hidden;
   }
   #progress-fill {
@@ -44,6 +44,21 @@
     height: 100%;
     background: #e0e0e0;
     transition: width 0.15s ease;
+  }
+
+  /* Плашка ожидания при быстром пролистывании до ещё не скачанного слайда */
+  #slide-spinner {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 15, 15, 0.8);
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 15px;
+    z-index: 5;
   }
 
   /* Контейнер с двумя слоями для плавных переходов */
@@ -92,6 +107,7 @@
   #prev-btn { left: 16px; }
   #next-btn { right: 16px; }
 
+  /* Нижняя панель */
   #bottom-bar {
     bottom: 16px;
     left: 50%;
@@ -99,15 +115,20 @@
     padding: 6px 14px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-size: 14px;
     line-height: 1;
+    white-space: nowrap;
   }
   #counter {
     display: flex;
     align-items: center;
+    padding: 0 2px;
   }
-  #fs-btn {
+  .sep {
+    color: rgba(255, 255, 255, 0.25);
+  }
+  .bar-btn {
     background: none;
     border: none;
     color: #fff;
@@ -117,22 +138,31 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 8px;
-    border-radius: 4px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    transition: background 0.2s ease;
   }
-  #fs-btn:hover { background: rgba(255, 255, 255, 0.15); }
+  .bar-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  /* Адаптация под узкие экраны смартфонов */
+  @media (max-width: 600px) {
+    .nav-btn { width: 38px; height: 52px; font-size: 18px; }
+    #prev-btn { left: 8px; }
+    #next-btn { right: 8px; }
+    #bottom-bar { bottom: 12px; padding: 5px 10px; gap: 6px; font-size: 13px; }
+  }
 </style>
 </head>
 <body>
 
 <div id="loader">
-  <div id="loader-text">Загрузка галереи: 0%</div>
+  <div id="loader-text">Загрузка галереи...</div>
   <div class="progress-bar"><div id="progress-fill"></div></div>
 </div>
 
-<div id="slide-spinner" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15,15,15,0.8); padding: 12px 24px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); font-size: 15px; z-index: 5;">
-  Загрузка слайда...
-</div>
+<div id="slide-spinner">Загрузка слайда...</div>
 
 <div id="stage">
   <img id="layer-a" class="slide-layer" src="" alt="">
@@ -143,11 +173,17 @@
 <button id="next-btn" class="ui-element nav-btn" title="Вперёд (→)">&#10095;</button>
 
 <div id="bottom-bar" class="ui-element">
-  <span id="counter">1 / 17</span>
-  <span id="bg-loader-sep">|</span>
+  <button id="home-btn" class="bar-btn" title="В начало (Home)">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+  </button>
+  <span class="sep">|</span>
+  <span id="counter">1 / 16</span>
+  <span id="bg-loader-sep" class="sep">|</span>
   <span id="bg-loader" style="color: #aaa; font-size: 13px;">Загрузка галереи: 0%</span>
-  <span>|</span>
-  <button id="fs-btn" title="Полный экран (F)">
+  <span class="sep">|</span>
+  <button id="fs-btn" class="bar-btn" title="Полный экран (F)">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
     </svg>
@@ -156,25 +192,31 @@
 </div>
 
 <script>
-  // УКАЖИТЕ ЗДЕСЬ ТОЧНЫЕ ИМЕНА ВАШИХ ФАЙЛОВ ПО ПОРЯДКУ
+  // =========================================================================
+  // КОНФИГУРАЦИЯ ГАЛЕРЕИ (ЕДИНСТВЕННЫЙ БЛОК, КОТОРЫЙ НУЖНО МЕНЯТЬ В БУДУЩЕМ)
+  // file   — имя файла в папке с index.html (любой формат: .jpg, .webp, .png)
+  // reveal — true: плавное проявление поверх предыдущего кадра (для оригиналов)
+  //          false: переход через мягкое затемнение (для анонсов и вступления)
+  // =========================================================================
   const slides = [
-	"01.jpg",
-    "02.jpg",
-    "03.webp",
-    "04.jpg",
-    "05.webp",
-    "06.jpg",
-    "07.webp",
-    "08.jpg",
-    "09.webp",
-    "10.jpg",
-    "11.webp",
-    "12.jpg",
-    "13.jpg",
-    "14.webp",
-	"15.jpg",
-	"16.webp"
+    { file: "01.jpg",  reveal: false }, // Вводный слайд
+    { file: "02.jpg",  reveal: false }, // Работа 1 (описание)
+    { file: "03.webp", reveal: true  }, // Работа 1 (оригинал)
+    { file: "04.jpg",  reveal: false }, // Работа 2 (описание)
+    { file: "05.webp", reveal: true  }, // Работа 2 (скрин 1)
+    { file: "06.jpg",  reveal: false }, // Работа 2 (описание 2)
+    { file: "07.webp", reveal: true  }, // Работа 2 (скрин 2)
+    { file: "08.jpg",  reveal: false }, // Работа 3 (описание)
+    { file: "09.webp", reveal: true  }, // Работа 3 (оригинал)
+    { file: "10.jpg",  reveal: false }, // Работа 4 (описание)
+    { file: "11.webp", reveal: true  }, // Работа 4 (оригинал)
+    { file: "12.jpg",  reveal: false }, // Финал / Внеконкурсная (часть 1)
+    { file: "13.jpg",  reveal: false }, // Внеконкурсная (описание 1)
+    { file: "14.webp", reveal: true  }, // Внеконкурсная (скрин 1)
+    { file: "15.jpg",  reveal: false }, // Внеконкурсная (описание 2)
+    { file: "16.webp", reveal: true  }  // Внеконкурсная (скрин 2)
   ];
+  // =========================================================================
 
   let currentIndex = -1;
   let loadedCount = 0;
@@ -188,24 +230,26 @@
   const layerB = document.getElementById('layer-b');
   const counterEl = document.getElementById('counter');
   const loaderEl = document.getElementById('loader');
-  const loaderText = document.getElementById('loader-text');
   const progressFill = document.getElementById('progress-fill');
   const bgLoaderEl = document.getElementById('bg-loader');
   const bgLoaderSep = document.getElementById('bg-loader-sep');
   const slideSpinner = document.getElementById('slide-spinner');
 
-  // Приоритетная загрузка 1-го слайда
+  // Шаг 1: Приоритетная загрузка самого первого слайда
+  progressFill.style.width = '40%';
   const firstImg = new Image();
-  firstImg.src = slides[0];
+  firstImg.src = slides[0].file;
   firstImg.onload = firstImg.onerror = () => {
     loadedFlags[0] = true;
     loadedCount = 1;
     cachedImages[0] = firstImg;
+    progressFill.style.width = '100%';
 
     showSlide(0, true);
-    loaderEl.classList.add('hidden');
+    setTimeout(() => loaderEl.classList.add('hidden'), 150);
     bgLoaderEl.textContent = `Загрузка галереи: ${Math.round((1 / slides.length) * 100)}%`;
 
+    // Шаг 2: Последовательная фоновая загрузка остальных слайдов
     loadRemainingSlides(1);
   };
 
@@ -213,7 +257,7 @@
     if (index >= slides.length) return;
 
     const img = new Image();
-    img.src = slides[index];
+    img.src = slides[index].file;
     img.onload = img.onerror = () => {
       loadedFlags[index] = true;
       loadedCount++;
@@ -244,7 +288,6 @@
     if (index >= slides.length) index = slides.length - 1;
     if (index === currentIndex && !instant) return;
 
-    const prevIndex = currentIndex;
     currentIndex = index;
     counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
     clearTimeout(transitionTimer);
@@ -253,20 +296,14 @@
     const inEl = activeLayer === 'a' ? layerB : layerA;
     activeLayer = activeLayer === 'a' ? 'b' : 'a';
 
-    inEl.src = cachedImages[currentIndex] ? cachedImages[currentIndex].src : slides[currentIndex];
+    inEl.src = cachedImages[currentIndex] ? cachedImages[currentIndex].src : slides[currentIndex].file;
 
-    // Первый запуск без анимации
     if (instant) {
       inEl.style.transition = 'none';
       inEl.style.opacity = '1';
       outEl.style.opacity = '0';
       return;
     }
-
-    // Определяем тип перехода:
-    // Если целевой слайд — оригинал (.webp), делаем плавное проявление поверх блюра (crossfade)
-    // Если целевой слайд — новое описание (.jpg), уходим через мягкое затемнение
-    const isReveal = slides[currentIndex].toLowerCase().endsWith('.webp');
 
     if (!loadedFlags[currentIndex]) {
       outEl.style.transition = 'opacity 0.3s ease';
@@ -278,13 +315,13 @@
 
     slideSpinner.style.display = 'none';
 
-    if (isReveal) {
-      // Плавное проявление оригинала из размытия (кроссфейд 0.6 сек)
+    if (slides[currentIndex].reveal) {
+      // Плавное проявление оригинала из размытия (кроссфейд)
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
       inEl.style.transition = 'none';
       inEl.style.opacity = '0';
-      void inEl.offsetWidth; // Сброс отрисовки для плавного старта CSS-анимации
+      void inEl.offsetWidth;
 
       inEl.style.transition = 'opacity 0.6s ease';
       inEl.style.opacity = '1';
@@ -294,7 +331,7 @@
         outEl.style.opacity = '0';
       }, 600);
     } else {
-      // Переход к новой работе через мягкое чёрное затемнение
+      // Переход к новой работе через мягкое затемнение
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
       outEl.style.transition = 'opacity 0.3s ease';
@@ -311,15 +348,18 @@
     }
   }
 
-  // Снятие фокуса с кнопок
+  // Снятие фокуса с кнопок (защита от двойного срабатывания пробела)
   document.querySelectorAll('button').forEach(btn => {
     btn.addEventListener('focus', () => btn.blur());
   });
 
-  // Кнопки и клики по экрану
+  // Кнопки интерфейса
+  document.getElementById('home-btn').onclick = () => showSlide(0);
   document.getElementById('prev-btn').onclick = () => showSlide(currentIndex - 1);
   document.getElementById('next-btn').onclick = () => showSlide(currentIndex + 1);
+  document.getElementById('fs-btn').onclick = toggleFullscreen;
 
+  // Клики по экрану
   document.getElementById('stage').onclick = (e) => {
     if (e.clientX > window.innerWidth * 0.3) showSlide(currentIndex + 1);
     else showSlide(currentIndex - 1);
@@ -335,6 +375,8 @@
       showSlide(currentIndex + 1);
     } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
       showSlide(currentIndex - 1);
+    } else if (e.key === 'Home') {
+      showSlide(0);
     } else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
       toggleFullscreen();
     }
@@ -350,7 +392,22 @@
     setTimeout(() => wheelLock = false, 300);
   });
 
-  // Полный экран
+  // Свайпы для смартфонов и планшетов
+  let touchStartX = 0;
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+    resetIdle();
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    const diffX = touchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diffX) > 45) {
+      if (diffX > 0) showSlide(currentIndex + 1);
+      else showSlide(currentIndex - 1);
+    }
+  }, { passive: true });
+
+  // Полноэкранный режим
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -358,9 +415,8 @@
       document.exitFullscreen();
     }
   }
-  document.getElementById('fs-btn').onclick = toggleFullscreen;
 
-  // Автоскрытие интерфейса
+  // Автоскрытие интерфейса через 2 секунды бездействия
   let idleTimer;
   function resetIdle() {
     document.body.classList.remove('idle');

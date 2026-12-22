@@ -210,41 +210,52 @@
   const slideSpinner = document.getElementById('slide-spinner');
   const loadedFlags = new Array(slides.length).fill(false);
 
-  // Мгновенный старт с 1-го слайда и фоновая докачка остальных
-  slides.forEach((src, index) => {
+  // Шаг 1: Сначала качаем ТОЛЬКО первый слайд на максимальной скорости канала
+  const firstImg = new Image();
+  firstImg.src = slides[0];
+  firstImg.onload = firstImg.onerror = () => {
+    loadedFlags[0] = true;
+    loadedCount = 1;
+    cachedImages[0] = firstImg;
+
+    // Сразу показываем 1-й слайд и убираем чёрный экран!
+    showSlide(0);
+    loaderEl.classList.add('hidden');
+    bgLoaderEl.textContent = `Загрузка галереи: ${Math.round((1 / slides.length) * 100)}%`;
+
+    // Шаг 2: И только теперь запускаем фоновую загрузку остальных слайдов по очереди
+    loadRemainingSlides(1);
+  };
+
+  function loadRemainingSlides(index) {
+    if (index >= slides.length) return;
+
     const img = new Image();
-    img.src = src;
+    img.src = slides[index];
     img.onload = img.onerror = () => {
       loadedFlags[index] = true;
       loadedCount++;
+      cachedImages[index] = img;
+
       const percent = Math.round((loadedCount / slides.length) * 100);
-      
-      loaderText.textContent = `Загрузка галереи: ${percent}%`;
-      progressFill.style.width = `${percent}%`;
       bgLoaderEl.textContent = `Загрузка галереи: ${percent}%`;
 
-      // Скрываем стартовый экран сразу после загрузки 1-го слайда
-      if (index === 0) {
-        showSlide(0);
-        setTimeout(() => loaderEl.classList.add('hidden'), 150);
-      }
-
-      // Если зритель сейчас смотрит именно этот слайд и ждал его — убираем плашку ожидания
       if (currentIndex === index) {
         slideSpinner.style.display = 'none';
         imgEl.style.opacity = '1';
       }
 
-      // Когда вся галерея загружена на 100% — убираем индикатор из нижней панели
       if (loadedCount === slides.length) {
         setTimeout(() => {
           bgLoaderEl.style.display = 'none';
           bgLoaderSep.style.display = 'none';
         }, 1000);
       }
+
+      // Запускаем следующий слайд строго по порядку (2-й, 3-й, 4-й...)
+      loadRemainingSlides(index + 1);
     };
-    cachedImages[index] = img;
-  });
+  }
 
   function showSlide(index) {
     if (index < 0) index = 0;

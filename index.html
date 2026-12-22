@@ -67,6 +67,8 @@
     width: 100vw;
     height: 100vh;
     background: #000;
+    perspective: 2200px; /* Глубина 3D-сцены для эффекта Куб 1400*/
+    overflow: hidden;
   }
   .slide-layer {
     position: absolute;
@@ -76,6 +78,7 @@
     object-fit: contain;
     opacity: 0;
     pointer-events: none;
+    backface-visibility: hidden;
   }
 
   /* Автоскрываемый интерфейс */
@@ -218,6 +221,15 @@
   ];
   // =========================================================================
 
+  // Настройки поведения:
+  // 1 — не показывать интерфейс при нажатии клавиш (только при движении мыши)
+  // 0 — показывать интерфейс при любом действии (мышь + клавиатура)
+  const HIDE_UI_ON_KEY = 1;
+
+  // 1 — использовать 3D-эффект «Куб» при смене работ (где reveal: false)
+  // 0 — использовать мягкое затемнение
+  const USE_CUBE_EFFECT = 1;
+  
   let currentIndex = -1;
   let loadedCount = 0;
   let activeLayer = 'a';
@@ -288,6 +300,7 @@
     if (index >= slides.length) index = slides.length - 1;
     if (index === currentIndex && !instant) return;
 
+    const dir = index > currentIndex ? 1 : -1; // Направление листания: 1 (вперёд), -1 (назад)
     currentIndex = index;
     counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
     clearTimeout(transitionTimer);
@@ -298,8 +311,13 @@
 
     inEl.src = cachedImages[currentIndex] ? cachedImages[currentIndex].src : slides[currentIndex].file;
 
+    // Сброс прошлых трансформаций
+    inEl.style.transition = 'none';
+    outEl.style.transition = 'none';
+    inEl.style.transform = 'none';
+    outEl.style.transform = 'none';
+
     if (instant) {
-      inEl.style.transition = 'none';
       inEl.style.opacity = '1';
       outEl.style.opacity = '0';
       return;
@@ -319,7 +337,6 @@
       // Плавное проявление оригинала из размытия (кроссфейд)
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
-      inEl.style.transition = 'none';
       inEl.style.opacity = '0';
       void inEl.offsetWidth;
 
@@ -330,14 +347,41 @@
         outEl.style.transition = 'none';
         outEl.style.opacity = '0';
       }, 600);
+    } else if (USE_CUBE_EFFECT === 1) {
+      // 3D-эффект «Куб» при смене работы
+      inEl.style.zIndex = '2';
+      outEl.style.zIndex = '1';
+
+      const w = window.innerWidth / 2;
+      inEl.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
+      outEl.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
+
+      inEl.style.transform = `translateX(${dir * 100}%) rotateY(${dir * 90}deg)`;
+      inEl.style.opacity = '1';
+      outEl.style.transform = 'translateX(0%) rotateY(0deg)';
+      outEl.style.opacity = '1';
+
+      void inEl.offsetWidth;
+
+      const anim = 'transform 1.1s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 1.1s ease';
+      inEl.style.transition = anim;
+      outEl.style.transition = anim;
+
+      inEl.style.transform = 'translateX(0%) rotateY(0deg)';
+      outEl.style.transform = `translateX(${-dir * 100}%) rotateY(${-dir * 90}deg)`;
+      outEl.style.opacity = '0.2';
+
+      transitionTimer = setTimeout(() => {
+        outEl.style.transition = 'none';
+        outEl.style.opacity = '0';
+        outEl.style.transform = 'none';
+      }, 1100);
     } else {
-      // Переход к новой работе через мягкое затемнение
+      // Классическое мягкое затемнение (если USE_CUBE_EFFECT = 0)
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
       outEl.style.transition = 'opacity 0.3s ease';
       outEl.style.opacity = '0';
-
-      inEl.style.transition = 'none';
       inEl.style.opacity = '0';
 
       transitionTimer = setTimeout(() => {
@@ -423,8 +467,11 @@
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => document.body.classList.add('idle'), 2000);
   }
+  
   document.addEventListener('mousemove', resetIdle);
-  document.addEventListener('keydown', resetIdle);
+  if (HIDE_UI_ON_KEY === 0) {
+    document.addEventListener('keydown', resetIdle);
+  }
   resetIdle();
 </script>
 </body>

@@ -16,7 +16,7 @@
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
-    overscroll-behavior: none; /* Заодно отключает случайное обновление страницы свайпом вниз */
+    overscroll-behavior: none;
   }
 
   /* Стартовый экран загрузки первого кадра */
@@ -333,7 +333,7 @@
   }
 
   window.addEventListener('resize', positionStartButton);
-   if (window.visualViewport) {
+  if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', positionStartButton);
   }
 
@@ -419,7 +419,6 @@
     };
 
     img.onload = () => {
-      // Фоновая распаковка JPEG в память, чтобы 3D-переход не дёргался
       if (img.decode) {
         img.decode().then(onReady).catch(onReady);
       } else {
@@ -598,36 +597,6 @@
     document.addEventListener('keydown', resetIdle);
   }
   resetIdle();
-  
-  // Принудительный перезапуск полноэкранного режима на Samsung после открытия полной шторки
-  let needsFsReset = false;
-
-  // Отслеживаем потерю фокуса (когда открывается шторка быстрых настроек)
-  window.addEventListener('blur', () => {
-    if (document.fullscreenElement) {
-      needsFsReset = true;
-    }
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && document.fullscreenElement) {
-      needsFsReset = true;
-    }
-  });
-
-  // При следующем касании пальцем делаем мгновенный перевход в Fullscreen
-  document.addEventListener('touchend', async () => {
-    if (needsFsReset && document.fullscreenElement) {
-      needsFsReset = false;
-      try {
-        await document.exitFullscreen();
-        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
-        positionStartButton();
-      } catch (err) {
-        // Игнорируем, если система отклонила
-      }
-    }
-  }, { passive: true });
 </script>
 </body>
 </html>

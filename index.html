@@ -362,7 +362,7 @@
   startFsBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
     } else {
       showSlide(1);
       resetIdle();
@@ -580,7 +580,7 @@
 
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
     } else {
       document.exitFullscreen();
     }
@@ -598,6 +598,37 @@
     document.addEventListener('keydown', resetIdle);
   }
   resetIdle();
+  
+  // Восстановление полноэкранного режима на Android/Samsung после закрытия шторки уведомлений
+  let needsFsRestore = false;
+
+  function restoreFullscreenIfNeeded() {
+    if (document.fullscreenElement) {
+      document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+      positionStartButton();
+    }
+  }
+
+  window.addEventListener('blur', () => {
+    if (document.fullscreenElement) {
+      needsFsRestore = true;
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    if (needsFsRestore) {
+      restoreFullscreenIfNeeded();
+    }
+  });
+
+  // Подстраховка: если Android заблокировал авто-возврат при закрытии шторки,
+  // экран мгновенно развернётся при первом же касании пальцем
+  document.addEventListener('touchend', () => {
+    if (needsFsRestore && document.fullscreenElement) {
+      needsFsRestore = false;
+      restoreFullscreenIfNeeded();
+    }
+  }, { passive: true });
 </script>
 </body>
 </html>

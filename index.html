@@ -81,18 +81,18 @@
     backface-visibility: hidden;
   }
 
-  /* Стартовая кнопка на первом слайде */
+  /* Стартовая кнопка на первом слайде (занимает место нижней панели) */
   #start-fs-btn {
     position: fixed;
-    bottom: 72px; /* Расположена аккуратно над нижней панелью */
+    bottom: 20px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 15;
-    padding: 14px 28px;
-    font-size: 16px;
+    padding: 13px 26px;
+    font-size: 15px;
     font-weight: 600;
     color: #fff;
-    background: rgba(217, 119, 6, 0.92);
+    background: rgba(217, 119, 6, 0.94);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 10px;
@@ -102,6 +102,7 @@
     gap: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     transition: opacity 0.3s ease, transform 0.2s ease, background 0.2s ease;
+    white-space: nowrap;
   }
   #start-fs-btn:hover {
     background: rgba(234, 88, 12, 1);
@@ -155,6 +156,12 @@
     line-height: 1;
     white-space: nowrap;
   }
+  /* Скрываем нижнюю панель на стартовом слайде */
+  #bottom-bar.on-first-slide {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
   #counter {
     display: flex;
     align-items: center;
@@ -187,7 +194,7 @@
     #prev-btn { left: 8px; }
     #next-btn { right: 8px; }
     #bottom-bar { bottom: 12px; padding: 5px 10px; gap: 6px; font-size: 13px; }
-    #start-fs-btn { bottom: 60px; padding: 12px 20px; font-size: 14px; width: max-content; max-width: 90vw; }
+    #start-fs-btn { bottom: 14px; padding: 11px 18px; font-size: 14px; max-width: 90vw; }
   }
 </style>
 </head>
@@ -210,13 +217,13 @@
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
   </svg>
-  Смотреть презентацию во весь экран
+  <span id="start-fs-text">Смотреть презентацию во весь экран</span>
 </button>
 
 <button id="prev-btn" class="ui-element nav-btn" title="Назад (←)">&#10094;</button>
 <button id="next-btn" class="ui-element nav-btn" title="Вперёд (→)">&#10095;</button>
 
-<div id="bottom-bar" class="ui-element">
+<div id="bottom-bar" class="ui-element on-first-slide">
   <button id="home-btn" class="bar-btn" title="В начало (Home)">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
@@ -228,10 +235,10 @@
   <span id="bg-loader" style="color: #aaa; font-size: 13px;">Загрузка галереи: 0%</span>
   <span class="sep">|</span>
   <button id="fs-btn" class="bar-btn" title="Полный экран (F)">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <svg id="fs-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
     </svg>
-    На весь экран
+    <span id="fs-text">На весь экран</span>
   </button>
 </div>
 
@@ -275,28 +282,46 @@
   const bgLoaderEl = document.getElementById('bg-loader');
   const bgLoaderSep = document.getElementById('bg-loader-sep');
   const slideSpinner = document.getElementById('slide-spinner');
+  const bottomBar = document.getElementById('bottom-bar');
   const startFsBtn = document.getElementById('start-fs-btn');
+  const startFsText = document.getElementById('start-fs-text');
+  const fsText = document.getElementById('fs-text');
+  const fsIcon = document.getElementById('fs-icon');
 
-  // Управление видимостью стартовой кнопки
-  function updateStartButton() {
-    if (currentIndex === 0 && !document.fullscreenElement) {
+  // SVG-иконки для состояний полноэкранного режима
+  const iconExpand = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+  const iconCompress = '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>';
+
+  // Обновление интерфейса в зависимости от слайда и полноэкранного режима
+  function updateUIState() {
+    const isFs = Boolean(document.fullscreenElement);
+
+    // 1. Переключение между стартовой кнопкой и нижней панелью
+    if (currentIndex === 0) {
       startFsBtn.classList.remove('hidden');
+      bottomBar.classList.add('on-first-slide');
+      startFsText.textContent = isFs ? 'Начать просмотр' : 'Смотреть презентацию во весь экран';
     } else {
       startFsBtn.classList.add('hidden');
+      bottomBar.classList.remove('on-first-slide');
     }
+
+    // 2. Обновление текста и иконки кнопки в нижней панели
+    fsText.textContent = isFs ? 'Свернуть' : 'На весь экран';
+    fsIcon.innerHTML = isFs ? iconCompress : iconExpand;
   }
 
-  // Обработка клика по кнопке «Смотреть презентацию во весь экран»
+  // Клик по стартовой кнопке
   startFsBtn.addEventListener('click', (e) => {
-    e.stopPropagation(); // Не даём клику уйти на #stage
+    e.stopPropagation();
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     }
-    showSlide(1); // Сразу переходим к первой работе
+    showSlide(1);
   });
 
-  // Отслеживаем выход/вход в полный экран (например, по клавише Esc)
-  document.addEventListener('fullscreenchange', updateStartButton);
+  // Отслеживаем вход и выход из полноэкранного режима (F, Esc, кнопка)
+  document.addEventListener('fullscreenchange', updateUIState);
 
   // Шаг 1: Приоритетная загрузка самого первого слайда
   progressFill.style.width = '40%';
@@ -353,7 +378,7 @@
     const dir = index > currentIndex ? 1 : -1;
     currentIndex = index;
     counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
-    updateStartButton(); // Обновляем видимость стартовой кнопки при смене слайда
+    updateUIState();
     clearTimeout(transitionTimer);
 
     const outEl = activeLayer === 'a' ? layerA : layerB;

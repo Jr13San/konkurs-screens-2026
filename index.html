@@ -81,12 +81,9 @@
     backface-visibility: hidden;
   }
 
-  /* Стартовая кнопка на первом слайде (занимает место нижней панели) */
+  /* Стартовая кнопка на первом слайде (привязана к координатам самой картинки 01.jpg) */
   #start-fs-btn {
     position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
     z-index: 15;
     padding: 13px 26px;
     font-size: 15px;
@@ -101,17 +98,16 @@
     align-items: center;
     gap: 10px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-    transition: opacity 0.3s ease, transform 0.2s ease, background 0.2s ease;
+    transform-origin: center center;
+    transition: opacity 0.3s ease, background 0.2s ease;
     white-space: nowrap;
   }
   #start-fs-btn:hover {
     background: rgba(234, 88, 12, 1);
-    transform: translateX(-50%) scale(1.03);
   }
   #start-fs-btn.hidden {
     opacity: 0;
     pointer-events: none;
-    transform: translateX(-50%) translateY(10px);
   }
 
   /* Автоскрываемый интерфейс */
@@ -128,6 +124,11 @@
   body.idle .ui-element { opacity: 0; pointer-events: none; }
   body.idle { cursor: none; }
 
+  .nav-btn.edge-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  
   .nav-btn {
     top: 50%;
     transform: translateY(-50%);
@@ -194,7 +195,6 @@
     #prev-btn { left: 8px; }
     #next-btn { right: 8px; }
     #bottom-bar { bottom: 12px; padding: 5px 10px; gap: 6px; font-size: 13px; }
-    #start-fs-btn { bottom: 14px; padding: 11px 18px; font-size: 14px; max-width: 90vw; }
   }
 </style>
 </head>
@@ -214,7 +214,7 @@
 
 <!-- Единая кнопка запуска презентации на 1-м слайде -->
 <button id="start-fs-btn" title="Развернуть во весь экран и начать просмотр">
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+  <svg id="start-fs-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
   </svg>
   <span id="start-fs-text">Смотреть презентацию во весь экран</span>
@@ -288,9 +288,60 @@
   const fsText = document.getElementById('fs-text');
   const fsIcon = document.getElementById('fs-icon');
 
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  
   // SVG-иконки для состояний полноэкранного режима
   const iconExpand = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
   const iconCompress = '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>';
+
+  const fsBtn = document.getElementById('fs-btn');
+  
+  
+  // Координаты кнопки в процентах от размеров самой картинки 01.jpg
+  // left: 50 — строго по центру картинки по горизонтали
+  // top: 92  — внизу картинки (92% от верхнего края самой картинки, ниже рамки с текстом)
+  const START_BTN_POS = { leftPercent: 50, topPercent: 92 };
+
+  function positionStartButton() {
+    if (!firstImg.naturalWidth || !firstImg.naturalHeight) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const imgRatio = firstImg.naturalWidth / firstImg.naturalHeight;
+    const winRatio = vw / vh;
+
+    let renderW, renderH, offsetX, offsetY;
+
+    if (winRatio > imgRatio) {
+      // Чёрные полосы слева и справа
+      renderH = vh;
+      renderW = vh * imgRatio;
+      offsetX = (vw - renderW) / 2;
+      offsetY = 0;
+    } else {
+      // Чёрные полосы сверху и снизу
+      renderW = vw;
+      renderH = vw / imgRatio;
+      offsetX = 0;
+      offsetY = (vh - renderH) / 2;
+    }
+
+    // Масштабируем кнопку пропорционально ширине картинки (база 1280px), но не мельче 0.65
+    const scale = Math.max(0.65, Math.min(1.15, renderW / 1280));
+
+    const x = offsetX + (renderW * START_BTN_POS.leftPercent / 100);
+    const y = offsetY + (renderH * START_BTN_POS.topPercent / 100);
+
+    startFsBtn.style.left = `${x}px`;
+    startFsBtn.style.top = `${y}px`;
+    startFsBtn.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  window.addEventListener('resize', positionStartButton);
+  
+  
+   const startFsIcon = document.getElementById('start-fs-icon');
 
   // Обновление интерфейса в зависимости от слайда и полноэкранного режима
   function updateUIState() {
@@ -300,25 +351,39 @@
     if (currentIndex === 0) {
       startFsBtn.classList.remove('hidden');
       bottomBar.classList.add('on-first-slide');
-      startFsText.textContent = isFs ? 'Начать просмотр' : 'Смотреть презентацию во весь экран';
+      startFsText.textContent = isFs ? 'Перейти к работам →' : 'Смотреть презентацию во весь экран';
+      startFsBtn.title = isFs ? 'Перейти к первой работе' : 'Развернуть во весь экран и начать просмотр';
+      
+      // Прячем иконку «четырёх уголков», если сайт уже во весь экран
+      startFsIcon.style.display = isFs ? 'none' : 'block';
     } else {
       startFsBtn.classList.add('hidden');
       bottomBar.classList.remove('on-first-slide');
     }
 
-    // 2. Обновление текста и иконки кнопки в нижней панели
+    // 2. Обновление текста, иконки и подсказки кнопки в нижней панели
     fsText.textContent = isFs ? 'Свернуть' : 'На весь экран';
+    fsBtn.title = isFs ? 'Выйти из полноэкранного режима (F / Esc)' : 'Полный экран (F)';
     fsIcon.innerHTML = isFs ? iconCompress : iconExpand;
+
+    // 3. Скрываем обе стрелки на 1-м слайде и правую на последнем
+    prevBtn.classList.toggle('edge-hidden', currentIndex === 0);
+    nextBtn.classList.toggle('edge-hidden', currentIndex === 0 || currentIndex === slides.length - 1);
   }
 
   // Клик по стартовой кнопке
   startFsBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (!document.fullscreenElement) {
+      // Первый клик: только разворачиваем во весь экран, остаёмся на 1-м слайде
       document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      // Второй клик (или если уже во весь экран): переходим к 1-й работе
+      showSlide(1);
+      resetIdle();
     }
-    showSlide(1);
   });
+ 
 
   // Отслеживаем вход и выход из полноэкранного режима (F, Esc, кнопка)
   document.addEventListener('fullscreenchange', updateUIState);
@@ -334,6 +399,7 @@
     progressFill.style.width = '100%';
 
     showSlide(0, true);
+	positionStartButton();
     setTimeout(() => loaderEl.classList.add('hidden'), 150);
     bgLoaderEl.textContent = `Загрузка галереи: ${Math.round((1 / slides.length) * 100)}%`;
 

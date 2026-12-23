@@ -2,20 +2,21 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>Конкурс скриншотов «Старое и новое» (2026 г.)</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
+  html, body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     background: #000;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
-    width: 100vw;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    overscroll-behavior: none; /* Заодно отключает случайное обновление страницы свайпом вниз */
   }
 
   /* Стартовый экран загрузки первого кадра */
@@ -63,9 +64,10 @@
 
   /* Контейнер с двумя слоями для плавных переходов */
   #stage {
-    position: relative;
-    width: 100vw;
-    height: 100vh;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     background: #000;
     perspective: 2200px;
     overflow: hidden;
@@ -331,6 +333,9 @@
   }
 
   window.addEventListener('resize', positionStartButton);
+   if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', positionStartButton);
+  }
 
   function updateUIState() {
     const isFs = Boolean(document.fullscreenElement);

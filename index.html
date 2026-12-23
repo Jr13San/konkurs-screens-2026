@@ -67,7 +67,7 @@
     width: 100vw;
     height: 100vh;
     background: #000;
-    perspective: 2200px; /* Глубина 3D-сцены для эффекта Куб 1400*/
+    perspective: 2200px;
     overflow: hidden;
   }
   .slide-layer {
@@ -79,6 +79,38 @@
     opacity: 0;
     pointer-events: none;
     backface-visibility: hidden;
+  }
+
+  /* Стартовая кнопка на первом слайде */
+  #start-fs-btn {
+    position: fixed;
+    bottom: 72px; /* Расположена аккуратно над нижней панелью */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    background: rgba(217, 119, 6, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    transition: opacity 0.3s ease, transform 0.2s ease, background 0.2s ease;
+  }
+  #start-fs-btn:hover {
+    background: rgba(234, 88, 12, 1);
+    transform: translateX(-50%) scale(1.03);
+  }
+  #start-fs-btn.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(10px);
   }
 
   /* Автоскрываемый интерфейс */
@@ -155,6 +187,7 @@
     #prev-btn { left: 8px; }
     #next-btn { right: 8px; }
     #bottom-bar { bottom: 12px; padding: 5px 10px; gap: 6px; font-size: 13px; }
+    #start-fs-btn { bottom: 60px; padding: 12px 20px; font-size: 14px; width: max-content; max-width: 90vw; }
   }
 </style>
 </head>
@@ -172,6 +205,14 @@
   <img id="layer-b" class="slide-layer" src="" alt="">
 </div>
 
+<!-- Единая кнопка запуска презентации на 1-м слайде -->
+<button id="start-fs-btn" title="Развернуть во весь экран и начать просмотр">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+  </svg>
+  Смотреть презентацию во весь экран
+</button>
+
 <button id="prev-btn" class="ui-element nav-btn" title="Назад (←)">&#10094;</button>
 <button id="next-btn" class="ui-element nav-btn" title="Вперёд (→)">&#10095;</button>
 
@@ -182,7 +223,7 @@
     </svg>
   </button>
   <span class="sep">|</span>
-  <span id="counter">1 / 16</span>
+  <span id="counter">1 / 17</span>
   <span id="bg-loader-sep" class="sep">|</span>
   <span id="bg-loader" style="color: #aaa; font-size: 13px;">Загрузка галереи: 0%</span>
   <span class="sep">|</span>
@@ -195,12 +236,6 @@
 </div>
 
 <script>
-  // =========================================================================
-  // КОНФИГУРАЦИЯ ГАЛЕРЕИ (ЕДИНСТВЕННЫЙ БЛОК, КОТОРЫЙ НУЖНО МЕНЯТЬ В БУДУЩЕМ)
-  // file   — имя файла в папке с index.html (любой формат: .jpg, .webp, .png)
-  // reveal — true: плавное проявление поверх предыдущего кадра (для оригиналов)
-  //          false: переход через мягкое затемнение (для анонсов и вступления)
-  // =========================================================================
   const slides = [
     { file: "01.jpg",  reveal: false }, // Вводный слайд
     { file: "02.jpg",  reveal: false }, // Работа 1 (описание)
@@ -218,17 +253,10 @@
     { file: "14.jpg", reveal: true  }, // Внеконкурсная (скрин 1)
     { file: "15.jpg",  reveal: false }, // Внеконкурсная (описание 2)
     { file: "16.jpg", reveal: true  },  // Внеконкурсная (скрин 2)
-	{ file: "17.jpg", reveal: false } // Финальный слайд
+    { file: "17.jpg", reveal: false } // Финальный слайд
   ];
-  // =========================================================================
 
-  // Настройки поведения:
-  // 1 — не показывать интерфейс при нажатии клавиш (только при движении мыши)
-  // 0 — показывать интерфейс при любом действии (мышь + клавиатура)
   const HIDE_UI_ON_KEY = 1;
-
-  // 1 — использовать 3D-эффект «Куб» при смене работ (где reveal: false)
-  // 0 — использовать мягкое затемнение
   const USE_CUBE_EFFECT = 1;
   
   let currentIndex = -1;
@@ -247,6 +275,28 @@
   const bgLoaderEl = document.getElementById('bg-loader');
   const bgLoaderSep = document.getElementById('bg-loader-sep');
   const slideSpinner = document.getElementById('slide-spinner');
+  const startFsBtn = document.getElementById('start-fs-btn');
+
+  // Управление видимостью стартовой кнопки
+  function updateStartButton() {
+    if (currentIndex === 0 && !document.fullscreenElement) {
+      startFsBtn.classList.remove('hidden');
+    } else {
+      startFsBtn.classList.add('hidden');
+    }
+  }
+
+  // Обработка клика по кнопке «Смотреть презентацию во весь экран»
+  startFsBtn.addEventListener('click', (e) => {
+    e.stopPropagation(); // Не даём клику уйти на #stage
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    }
+    showSlide(1); // Сразу переходим к первой работе
+  });
+
+  // Отслеживаем выход/вход в полный экран (например, по клавише Esc)
+  document.addEventListener('fullscreenchange', updateStartButton);
 
   // Шаг 1: Приоритетная загрузка самого первого слайда
   progressFill.style.width = '40%';
@@ -262,7 +312,6 @@
     setTimeout(() => loaderEl.classList.add('hidden'), 150);
     bgLoaderEl.textContent = `Загрузка галереи: ${Math.round((1 / slides.length) * 100)}%`;
 
-    // Шаг 2: Последовательная фоновая загрузка остальных слайдов
     loadRemainingSlides(1);
   };
 
@@ -301,9 +350,10 @@
     if (index >= slides.length) index = slides.length - 1;
     if (index === currentIndex && !instant) return;
 
-    const dir = index > currentIndex ? 1 : -1; // Направление листания: 1 (вперёд), -1 (назад)
+    const dir = index > currentIndex ? 1 : -1;
     currentIndex = index;
     counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+    updateStartButton(); // Обновляем видимость стартовой кнопки при смене слайда
     clearTimeout(transitionTimer);
 
     const outEl = activeLayer === 'a' ? layerA : layerB;
@@ -312,7 +362,6 @@
 
     inEl.src = cachedImages[currentIndex] ? cachedImages[currentIndex].src : slides[currentIndex].file;
 
-    // Сброс прошлых трансформаций
     inEl.style.transition = 'none';
     outEl.style.transition = 'none';
     inEl.style.transform = 'none';
@@ -335,7 +384,6 @@
     slideSpinner.style.display = 'none';
 
     if (slides[currentIndex].reveal) {
-      // Плавное проявление оригинала из размытия (кроссфейд)
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
       inEl.style.opacity = '0';
@@ -349,11 +397,9 @@
         outEl.style.opacity = '0';
       }, 600);
     } else if (USE_CUBE_EFFECT === 1) {
-      // 3D-эффект «Куб» при смене работы
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
 
-      const w = window.innerWidth / 2;
       inEl.style.transformOrigin = dir > 0 ? 'left center' : 'right center';
       outEl.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
 
@@ -378,7 +424,6 @@
         outEl.style.transform = 'none';
       }, 1100);
     } else {
-      // Классическое мягкое затемнение (если USE_CUBE_EFFECT = 0)
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
       outEl.style.transition = 'opacity 0.3s ease';
@@ -393,24 +438,20 @@
     }
   }
 
-  // Снятие фокуса с кнопок (защита от двойного срабатывания пробела)
   document.querySelectorAll('button').forEach(btn => {
     btn.addEventListener('focus', () => btn.blur());
   });
 
-  // Кнопки интерфейса
   document.getElementById('home-btn').onclick = () => showSlide(0);
   document.getElementById('prev-btn').onclick = () => showSlide(currentIndex - 1);
   document.getElementById('next-btn').onclick = () => showSlide(currentIndex + 1);
   document.getElementById('fs-btn').onclick = toggleFullscreen;
 
-  // Клики по экрану
   document.getElementById('stage').onclick = (e) => {
     if (e.clientX > window.innerWidth * 0.3) showSlide(currentIndex + 1);
     else showSlide(currentIndex - 1);
   };
 
-  // Клавиатура
   document.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     if (e.key === ' ' || e.code === 'Space') {
@@ -427,7 +468,6 @@
     }
   });
 
-  // Колёсико мыши
   let wheelLock = false;
   document.addEventListener('wheel', (e) => {
     if (wheelLock) return;
@@ -437,7 +477,6 @@
     setTimeout(() => wheelLock = false, 300);
   });
 
-  // Свайпы для смартфонов и планшетов
   let touchStartX = 0;
   document.addEventListener('touchstart', (e) => {
     touchStartX = e.changedTouches[0].screenX;
@@ -452,7 +491,6 @@
     }
   }, { passive: true });
 
-  // Полноэкранный режим
   function toggleFullscreen() {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
@@ -461,7 +499,6 @@
     }
   }
 
-  // Автоскрытие интерфейса через 2 секунды бездействия
   let idleTimer;
   function resetIdle() {
     document.body.classList.remove('idle');
@@ -474,7 +511,6 @@
     document.addEventListener('keydown', resetIdle);
   }
   resetIdle();
-  toggleFullscreen();
 </script>
 </body>
 </html>

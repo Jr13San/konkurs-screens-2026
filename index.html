@@ -599,34 +599,33 @@
   }
   resetIdle();
   
-  // Восстановление полноэкранного режима на Android/Samsung после закрытия шторки уведомлений
-  let needsFsRestore = false;
+  // Принудительный перезапуск полноэкранного режима на Samsung после открытия полной шторки
+  let needsFsReset = false;
 
-  function restoreFullscreenIfNeeded() {
-    if (document.fullscreenElement) {
-      document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
-      positionStartButton();
-    }
-  }
-
+  // Отслеживаем потерю фокуса (когда открывается шторка быстрых настроек)
   window.addEventListener('blur', () => {
     if (document.fullscreenElement) {
-      needsFsRestore = true;
+      needsFsReset = true;
     }
   });
 
-  window.addEventListener('focus', () => {
-    if (needsFsRestore) {
-      restoreFullscreenIfNeeded();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && document.fullscreenElement) {
+      needsFsReset = true;
     }
   });
 
-  // Подстраховка: если Android заблокировал авто-возврат при закрытии шторки,
-  // экран мгновенно развернётся при первом же касании пальцем
-  document.addEventListener('touchend', () => {
-    if (needsFsRestore && document.fullscreenElement) {
-      needsFsRestore = false;
-      restoreFullscreenIfNeeded();
+  // При следующем касании пальцем делаем мгновенный перевход в Fullscreen
+  document.addEventListener('touchend', async () => {
+    if (needsFsReset && document.fullscreenElement) {
+      needsFsReset = false;
+      try {
+        await document.exitFullscreen();
+        await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+        positionStartButton();
+      } catch (err) {
+        // Игнорируем, если система отклонила
+      }
     }
   }, { passive: true });
 </script>

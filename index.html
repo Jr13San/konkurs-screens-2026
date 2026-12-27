@@ -4,8 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>Конкурс скриншотов «Старое и новое» (2026 г.)</title>
+<title>Конкурс скриншотов «Старое и новое»</title>
+
+<!-- Карточка-превью для Telegram, ВК, Discord -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Конкурс скриншотов «Старое и новое»">
+<meta property="og:description" content="Интерактивная галерея конкурсных работ: сравнение старых и обновлённых сцен.">
+<meta property="og:url" content="https://github.io">
+<meta property="og:image" content="https://github.io">
+<meta name="twitter:card" content="summary_large_image">
+
 <style>
+  :root {
+    --highlight-cream: rgb(255, 242, 204);
+    --ribbon-color: #d97706;
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   html, body {
     position: fixed;
@@ -19,7 +33,7 @@
     overscroll-behavior: none;
   }
 
-  /* Стартовый экран загрузки первого кадра */
+  /* Стартовый экран загрузки */
   #loader {
     position: fixed;
     inset: 0;
@@ -47,29 +61,27 @@
     transition: width 0.15s ease;
   }
 
-  /* Плашка ожидания при быстром пролистывании до ещё не скачанного слайда */
   #slide-spinner {
     display: none;
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    background: rgba(15, 15, 15, 0.8);
+    background: rgba(15, 15, 15, 0.85);
     padding: 12px 24px;
     border-radius: 8px;
     border: 1px solid rgba(255, 255, 255, 0.15);
     font-size: 15px;
-    z-index: 5;
+    z-index: 20;
   }
 
-  /* Контейнер с двумя слоями для плавных переходов */
+  /* Сцена и слои слайдов */
   #stage {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     background: #000;
-    perspective: 2200px;
     overflow: hidden;
   }
   .slide-layer {
@@ -77,14 +89,347 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
     opacity: 0;
     pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
     backface-visibility: hidden;
-    will-change: transform, opacity;
+  }
+  .slide-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  /* Разрешаем ПКМ («Сохранить картинку как...») на открытых слайдах с работами */
+  .slide-layer.is-reveal-slide .slide-img {
+    pointer-events: auto;
+  }
+  .slide-layer.is-blurred.fallback-blur .slide-img {
+    filter: blur(20px) brightness(0.45);
+  }
+  /* =========================================================
+     ГЕНЕРАТОР ПЕРВОГО СЛАЙДА (плашки + угловая лента + текст)
+     ========================================================= */
+  #intro-overlay {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    display: none;
+    transform-origin: top left;
+  }
+  #intro-overlay.visible {
+    display: block;
   }
 
-  /* Стартовая кнопка на первом слайде (привязана к координатам самой картинки 01.jpg) */
+  .intro-top-panel {
+    position: absolute;
+    left: 4.5%;
+    top: 6.5%;
+    width: 91%;
+    padding: 26px 96px 26px 32px;
+    background: rgba(10, 10, 12, 0.72);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    text-align: left;
+  }
+  .intro-main-title {
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+  .intro-desc {
+    font-size: 19px;
+    line-height: 1.48;
+    color: #f3f4f6;
+    margin-bottom: 12px;
+  }
+  .intro-desc:last-child {
+    margin-bottom: 0;
+  }
+  .hl-cream {
+    color: var(--highlight-cream);
+    font-weight: 600;
+  }
+
+  /* Объёмная угловая лента с годом */
+  .corner-ribbon-wrap {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 130px;
+    height: 130px;
+    overflow: hidden;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+  }
+  .corner-ribbon-wrap::before,
+  .corner-ribbon-wrap::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border: 3px solid #000;
+    border-top-color: transparent;
+    border-right-color: transparent;
+    opacity: 0.65;
+  }
+  .corner-ribbon-wrap::before { top: 0; left: 16px; }
+  .corner-ribbon-wrap::after { bottom: 16px; right: 0; }
+  .corner-ribbon {
+    position: absolute;
+    top: 26px;
+    right: -34px;
+    width: 165px;
+    padding: 7px 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.22) 100%), var(--ribbon-color);
+    color: #fff;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    transform: rotate(45deg);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.3);
+  }
+
+  /* Нижняя левая тёмная плашка управления */
+  .intro-bottom-panel {
+    position: absolute;
+    left: 4.5%;
+    bottom: 12.5%;
+    width: auto;
+    max-width: 60%;
+    padding: 20px 28px;
+    background: rgba(10, 10, 12, 0.72);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    text-align: left;
+  }
+  .intro-ctrl-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--highlight-cream);
+    margin-bottom: 10px;
+  }
+  .intro-ctrl-list {
+    list-style: disc;
+    padding-left: 22px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #f3f4f6;
+  }
+  .intro-ctrl-list li::marker { color: var(--highlight-cream); }
+  .intro-ctrl-key { color: var(--highlight-cream); font-weight: 600; }
+
+  .intro-author {
+    position: absolute;
+    right: 2.2%;
+    bottom: 2.2%;
+    padding: 4px 10px;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 6px;
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Переключатель 4 языков на стартовом слайде */
+  #top-lang-switch {
+    position: fixed;
+    z-index: 16;
+    background: rgba(12, 12, 14, 0.85);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 3px;
+    display: flex;
+    gap: 4px;
+    transform-origin: bottom left;
+    transition: opacity 0.3s ease;
+  }
+  #top-lang-switch.hidden { opacity: 0; pointer-events: none; }
+  .lang-pill {
+    background: none;
+    border: none;
+    color: #aaa;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .lang-pill:hover { color: #fff; }
+  .lang-pill.active {
+    background: rgba(217, 119, 6, 0.94);
+    color: #fff;
+  }
+  /* Карточка с описанием работы поверх размытого фона */
+  .slide-caption {
+    position: relative;
+    z-index: 2;
+    max-width: min(760px, 86vw);
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 28px 34px;
+    background: rgba(14, 14, 16, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+    text-align: left;
+    display: none;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .slide-layer.has-caption .slide-caption { display: block; }
+  .slide-layer.has-caption.caption-visible .slide-caption {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .caption-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .caption-badge {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #f59e0b;
+  }
+  .caption-step {
+    font-size: 12px;
+    font-weight: 500;
+    color: #9ca3af;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 3px 9px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+  .caption-title {
+    font-size: clamp(20px, 2.6vw, 30px);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 14px;
+    color: #fff;
+  }
+  .caption-text {
+    font-size: clamp(15px, 1.4vw, 18px);
+    line-height: 1.6;
+    color: #e5e7eb;
+    white-space: pre-line;
+  }
+  .caption-hint {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    color: #9ca3af;
+  }
+
+  /* Слайд-заставка на чёрном фоне */
+  .slide-intermission {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    z-index: 2;
+  }
+  .slide-layer.has-intermission .slide-intermission { display: flex; }
+  .intermission-title { font-size: clamp(24px, 3.2vw, 42px); font-weight: 400; color: #f3f4f6; }
+  .intermission-sub { font-size: clamp(16px, 2vw, 26px); font-weight: 400; color: #9ca3af; }
+
+  /* Финальный мультиязычный слайд на чистом CSS */
+  .slide-final {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(180deg, #3a3a3c 0%, #141416 100%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(28px, 6.5vh, 84px) 20px clamp(64px, 8.5vh, 92px);
+    text-align: center;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .slide-layer.has-final .slide-final { display: flex; }
+  .final-title {
+    font-size: clamp(22px, 3vw, 38px);
+    font-weight: 400;
+    color: #f3f4f6;
+    letter-spacing: 0.02em;
+  }
+  .final-body {
+    max-width: 880px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 2.4vh, 24px);
+    font-size: clamp(15px, 1.75vw, 23px);
+    line-height: 1.45;
+    color: #e5e7eb;
+  }
+  .final-discuss-wrap {
+    margin-top: clamp(16px, 4.2vh, 42px);
+  }
+  .final-discuss {
+    font-size: clamp(13px, 1.4vw, 19px);
+    color: #d1d5db;
+  }
+  .final-links {
+    margin-top: clamp(6px, 1.2vh, 12px);
+    font-size: clamp(13px, 1.4vw, 19px);
+    color: #9ca3af;
+    line-height: 1.55;
+  }
+  .final-platform { color: var(--highlight-cream); font-weight: 600; }
+  .final-footer { font-size: clamp(13px, 1.3vw, 18px); color: #9ca3af; }
+  .final-footer b { color: var(--highlight-cream); font-weight: 600; }
+
+  .open-vote-btn {
+    margin-top: 8px;
+    padding: 14px 30px;
+    font-size: clamp(15px, 1.4vw, 18px);
+    font-weight: 700;
+    color: #141414;
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    border: 1px solid rgba(255, 242, 204, 0.55);
+    border-radius: 10px;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 8px 26px rgba(217, 119, 6, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .open-vote-btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 12px 32px rgba(217, 119, 6, 0.65);
+  }
+
+  /* Стартовая кнопка и автоскрываемый интерфейс */
   #start-fs-btn {
     position: fixed;
     z-index: 15;
@@ -105,15 +450,9 @@
     transition: opacity 0.3s ease, background 0.2s ease;
     white-space: nowrap;
   }
-  #start-fs-btn:hover {
-    background: rgba(234, 88, 12, 1);
-  }
-  #start-fs-btn.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
+  #start-fs-btn:hover { background: rgba(234, 88, 12, 1); }
+  #start-fs-btn.hidden { opacity: 0; pointer-events: none; }
 
-  /* Автоскрываемый интерфейс */
   .ui-element {
     position: fixed;
     z-index: 10;
@@ -127,11 +466,7 @@
   body.idle .ui-element { opacity: 0; pointer-events: none; }
   body.idle { cursor: none; }
 
-  .nav-btn.edge-hidden {
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
+  .nav-btn.edge-hidden { opacity: 0 !important; pointer-events: none !important; }
   .nav-btn {
     top: 50%;
     transform: translateY(-50%);
@@ -147,7 +482,6 @@
   #prev-btn { left: 16px; }
   #next-btn { right: 16px; }
 
-  /* Нижняя панель */
   #bottom-bar {
     bottom: 16px;
     left: 50%;
@@ -160,20 +494,9 @@
     line-height: 1;
     white-space: nowrap;
   }
-  /* Скрываем нижнюю панель на стартовом слайде */
-  #bottom-bar.on-first-slide {
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-
-  #counter {
-    display: flex;
-    align-items: center;
-    padding: 0 2px;
-  }
-  .sep {
-    color: rgba(255, 255, 255, 0.25);
-  }
+  #bottom-bar.on-first-slide { opacity: 0 !important; pointer-events: none !important; }
+  #counter { display: flex; align-items: center; padding: 0 2px; }
+  .sep { color: rgba(255, 255, 255, 0.25); }
   .bar-btn {
     background: none;
     border: none;
@@ -183,21 +506,385 @@
     line-height: 1;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     padding: 5px 8px;
     border-radius: 5px;
     transition: background 0.2s ease;
   }
-  .bar-btn:hover {
-    background: rgba(255, 255, 255, 0.16);
-  }
+  .bar-btn:hover { background: rgba(255, 255, 255, 0.16); }
 
-  /* Адаптация под узкие экраны смартфонов */
+  /* Сероватый треугольничек и выпадающие меню языков */
+  .lang-caret { color: #9ca3af; font-size: 11px; line-height: 1; }
+  .lang-dropdown { position: relative; display: inline-flex; }
+  .wiz-lang-btn {
+    background: #24201a;
+    border: 1px solid #524229;
+    color: #d4a359;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .wiz-lang-btn:hover { background: #2e2820; }
+  .lang-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    min-width: 72px;
+    background: rgba(20, 19, 17, 0.96);
+    border: 1px solid #524229;
+    border-radius: 7px;
+    padding: 4px;
+    flex-direction: column;
+    gap: 2px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+    z-index: 80;
+  }
+  .lang-dropdown.open .lang-menu { display: flex; }
+  .lang-dropdown.drop-down .lang-menu { top: calc(100% + 6px); }
+  .lang-dropdown.drop-up .lang-menu {
+    bottom: calc(100% + 8px);
+    right: 50%;
+    transform: translateX(50%);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .lang-menu-item {
+    background: none;
+    border: none;
+    color: #d6cbb8;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.08s ease, color 0.08s ease;
+  }
+  .lang-menu-item:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+  .lang-menu-item.active { background: rgba(217, 119, 6, 0.94); color: #fff; }
+  /* =========================================================
+     МОДАЛЬНОЕ ОКНО ПОШАГОВОГО ГОЛОСОВАНИЯ (WIZARD)
+     ========================================================= */
+  #vote-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.88);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  #vote-modal.open { display: flex; }
+  .wizard-box {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    background: #161513;
+    border: 1px solid #3d311e;
+    border-radius: 12px;
+    padding: 22px;
+    color: #e0d6c3;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.9);
+    text-align: left;
+  }
+  .wizard-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 8px;
+  }
+  .wizard-top-right { display: flex; align-items: center; gap: 8px; }
+  .wiz-close-btn {
+    background: #24201a;
+    border: 1px solid #4a3c26;
+    color: #9e9587;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wiz-close-btn:hover { color: #fff; border-color: #d4a359; }
+  .steps-nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  .step-dot {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #24201a;
+    border: 1px solid #4a3c26;
+    color: #9e9587;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .step-dot.active {
+    border-color: #d4a359;
+    color: #fff;
+    box-shadow: 0 0 8px rgba(212, 163, 89, 0.45);
+  }
+  .step-dot.done {
+    background: #19331f;
+    border-color: #4caf50;
+    color: #a5d6a7;
+  }
+  .step-dot.done::after {
+    content: "✓";
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 14px;
+    height: 14px;
+    background: #4caf50;
+    color: #0d0d0d;
+    font-size: 9px;
+    font-weight: 900;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #161513;
+  }
+  .work-switcher { display: flex; align-items: stretch; gap: 8px; margin-bottom: 20px; }
+  .side-arrow {
+    width: 38px;
+    background: #1f1c18;
+    border: 1px solid #3d311e;
+    color: #d4a359;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.08s ease, border-color 0.08s ease, color 0.08s ease;
+    flex-shrink: 0;
+  }
+  .side-arrow:hover:not(:disabled) { background: #2b2419; border-color: #d4a359; color: #fff; }
+  .side-arrow:disabled { opacity: 0.25; cursor: default; }
+  .work-header {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #1f1c18;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #2e271d;
+  }
+  .work-thumb {
+    width: 84px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid #524229;
+    cursor: zoom-in;
+    flex-shrink: 0;
+    background: #12100e;
+  }
+  .work-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+    min-height: 2.5em;
+    color: #e6c280;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .work-sub { font-size: 12px; color: #8c8273; margin-top: 4px; }
+  .slider-row { margin-bottom: 18px; }
+  .slider-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 7px; }
+  .val-badge { font-weight: bold; color: #6e675c; transition: 0.2s; }
+  .val-badge.touched { color: #d4a359; }
+  .custom-slider-wrap { position: relative; height: 28px; display: flex; align-items: center; }
+  .slider-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    background: #24201a;
+    border: 1px solid #3d3427;
+    border-radius: 7px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .slider-fill { height: 100%; width: 0%; background: #4a4236; transition: background 0.2s; }
+  .custom-slider-wrap.touched .slider-fill { background: #805f2d; }
+  .slider-dots {
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .slider-dots span { width: 5px; height: 5px; border-radius: 50%; background: #594f40; }
+  .custom-slider-wrap.touched .slider-dots span.passed { background: #e6c280; }
+  input[type="range"].gothic-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    background: transparent;
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+  }
+  input[type="range"].gothic-range:focus { outline: none; }
+  input[type="range"].gothic-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #6e6659;
+    border: 2px solid #161513;
+    box-shadow: 0 0 5px rgba(0,0,0,0.85);
+    transition: background 0.2s, transform 0.1s;
+  }
+  .custom-slider-wrap.touched input[type="range"].gothic-range::-webkit-slider-thumb { background: #d4a359; }
+  input[type="range"].gothic-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  input[type="range"].gothic-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #6e6659;
+    border: 2px solid #161513;
+    transition: background 0.2s;
+  }
+  .custom-slider-wrap.touched input[type="range"].gothic-range::-moz-range-thumb { background: #d4a359; }
+  .wiz-submit-btn {
+    width: 100%;
+    padding: 13px;
+    margin-top: 16px;
+    background: #24211c;
+    border: 1px solid #453d30;
+    color: #787063;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: default;
+    transition: 0.25s;
+  }
+  .wiz-submit-btn.ready {
+    background: #2e2313;
+    border-color: #d4a359;
+    color: #d4a359;
+    cursor: pointer;
+  }
+  .wiz-submit-btn.ready:hover { background: #d4a359; color: #141414; }
+  .wiz-status-msg { margin-top: 12px; text-align: center; font-size: 13px; min-height: 18px; }
+
+  /* Увеличенный предпросмотр скриншота с крестиком, привязанным к рамке картинки */
+  .zoom-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+    z-index: 999;
+    cursor: zoom-out;
+  }
+  .zoom-frame {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 92vw;
+    max-height: 86vh;
+    cursor: default;
+  }
+  .zoom-frame img {
+    display: block;
+    max-width: 92vw;
+    max-height: 86vh;
+    border: 1px solid #524229;
+    border-radius: 8px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.9);
+  }
+  .zoom-close-circle {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(24, 22, 19, 0.96);
+    border: 2px solid #d4a359;
+    color: #fff;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, text-shadow 0.2s ease;
+    z-index: 1001;
+  }
+  .zoom-close-circle:hover {
+    border-color: #f59e0b;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.75), 0 0 6px rgba(255, 255, 255, 0.35);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+  }
+  .zoom-nav-bar {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 14px;
+    background: rgba(24, 22, 19, 0.92);
+    border: 1px solid #524229;
+    padding: 6px 14px;
+    border-radius: 24px;
+    z-index: 1001;
+  }
+  .zoom-nav-bar.visible { display: flex; }
+  .zoom-step-btn {
+    background: none;
+    border: none;
+    color: #d4a359;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    padding: 2px 8px;
+  }
+  .zoom-step-btn:disabled { opacity: 0.3; cursor: default; }
+  .zoom-step-label { font-size: 14px; font-weight: 600; color: #e0d6c3; }
+
   @media (max-width: 600px) {
     .nav-btn { width: 38px; height: 52px; font-size: 18px; }
     #prev-btn { left: 8px; }
     #next-btn { right: 8px; }
     #bottom-bar { bottom: 12px; padding: 5px 10px; gap: 6px; font-size: 13px; }
+    .slide-caption { padding: 20px 22px; max-width: 90vw; }
+    .wizard-box { padding: 16px; }
+    .zoom-close-circle { top: 8px; right: 8px; }
   }
 </style>
 </head>
@@ -210,24 +897,108 @@
 
 <div id="slide-spinner">Загрузка слайда...</div>
 
+<!-- Переключатель 4 языков на стартовом слайде -->
+<div id="top-lang-switch">
+  <button class="lang-pill active" data-lang="ru" type="button">RU</button>
+  <button class="lang-pill" data-lang="en" type="button">EN</button>
+  <button class="lang-pill" data-lang="pl" type="button">PL</button>
+  <button class="lang-pill" data-lang="de" type="button">DE</button>
+</div>
+
 <div id="stage">
-  <img id="layer-a" class="slide-layer" src="" alt="">
-  <img id="layer-b" class="slide-layer" src="" alt="">
+  <div id="layer-a" class="slide-layer">
+    <img class="slide-img" src="" alt="">
+    <div class="slide-caption">
+      <div class="caption-header">
+        <div class="caption-badge"></div>
+        <div class="caption-step"></div>
+      </div>
+      <h2 class="caption-title"></h2>
+      <div class="caption-text"></div>
+      <div class="caption-hint"></div>
+    </div>
+    <div class="slide-intermission">
+      <h2 class="intermission-title"></h2>
+      <p class="intermission-sub"></p>
+    </div>
+    <div class="slide-final">
+      <h2 class="final-title"></h2>
+      <div class="final-body">
+        <p class="final-thanks"></p>
+        <div>
+          <p class="final-vote"></p>
+          <button class="open-vote-btn" type="button" style="margin-top: clamp(12px, 2vh, 18px);"></button>
+        </div>
+        <div class="final-discuss-wrap">
+          <p class="final-discuss"></p>
+          <div class="final-links"></div>
+        </div>
+      </div>
+      <div class="final-footer"></div>
+    </div>
+    <!-- Сгенерированный титульник поверх чистого арта 01.jpg -->
+    <div id="intro-overlay" class="visible">
+      <div class="intro-top-panel">
+        <div class="corner-ribbon-wrap">
+          <div id="intro-ribbon-year" class="corner-ribbon">2026</div>
+        </div>
+        <h1 id="intro-title" class="intro-main-title"></h1>
+        <p id="intro-p1" class="intro-desc"></p>
+        <p id="intro-p2" class="intro-desc"></p>
+      </div>
+      <div class="intro-bottom-panel">
+        <h2 id="intro-ctrl-title" class="intro-ctrl-title"></h2>
+        <ul id="intro-ctrl-list" class="intro-ctrl-list"></ul>
+      </div>
+      <div id="intro-author" class="intro-author"></div>
+    </div>
+  </div>
+  <div id="layer-b" class="slide-layer">
+    <img class="slide-img" src="" alt="">
+    <div class="slide-caption">
+      <div class="caption-header">
+        <div class="caption-badge"></div>
+        <div class="caption-step"></div>
+      </div>
+      <h2 class="caption-title"></h2>
+      <div class="caption-text"></div>
+      <div class="caption-hint"></div>
+    </div>
+    <div class="slide-intermission">
+      <h2 class="intermission-title"></h2>
+      <p class="intermission-sub"></p>
+    </div>
+    <div class="slide-final">
+      <h2 class="final-title"></h2>
+      <div class="final-body">
+        <p class="final-thanks"></p>
+        <div>
+          <p class="final-vote"></p>
+          <button class="open-vote-btn" type="button" style="margin-top: 14px;"></button>
+        </div>
+        <div>
+          <p class="final-discuss" style="font-size: clamp(14px, 1.5vw, 20px); color: #d1d5db;"></p>
+          <div class="final-links"></div>
+        </div>
+      </div>
+      <div class="final-footer"></div>
+    </div>
+  </div>
 </div>
 
 <!-- Единая кнопка запуска презентации на 1-м слайде -->
-<button id="start-fs-btn" title="Развернуть во весь экран и начать просмотр">
+<button id="start-fs-btn">
   <svg id="start-fs-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
   </svg>
   <span id="start-fs-text">Смотреть презентацию во весь экран</span>
 </button>
 
-<button id="prev-btn" class="ui-element nav-btn" title="Назад (←)">&#10094;</button>
-<button id="next-btn" class="ui-element nav-btn" title="Вперёд (→)">&#10095;</button>
+<button id="prev-btn" class="ui-element nav-btn">&#10094;</button>
+<button id="next-btn" class="ui-element nav-btn">&#10095;</button>
 
 <div id="bottom-bar" class="ui-element on-first-slide">
-  <button id="home-btn" class="bar-btn" title="В начало (Home)">
+  <button id="home-btn" class="bar-btn">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
     </svg>
@@ -237,7 +1008,19 @@
   <span id="bg-loader-sep" class="sep">|</span>
   <span id="bg-loader" style="color: #aaa; font-size: 13px;">Загрузка галереи: 0%</span>
   <span class="sep">|</span>
-  <button id="fs-btn" class="bar-btn" title="Полный экран (F)">
+  <div class="lang-dropdown drop-up" id="bar-lang-dropdown">
+    <button id="bar-lang-btn" class="bar-btn" type="button" title="Сменить язык / Switch language" style="font-weight: 600; color: #f59e0b;">
+      <span id="bar-lang-label">RU</span><span class="lang-caret">▴</span>
+    </button>
+    <div class="lang-menu">
+      <button class="lang-menu-item active" data-lang="ru" type="button">RU</button>
+      <button class="lang-menu-item" data-lang="en" type="button">EN</button>
+      <button class="lang-menu-item" data-lang="pl" type="button">PL</button>
+      <button class="lang-menu-item" data-lang="de" type="button">DE</button>
+    </div>
+  </div>
+  <span class="sep">|</span>
+  <button id="fs-btn" class="bar-btn">
     <svg id="fs-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
     </svg>
@@ -245,49 +1028,426 @@
   </button>
 </div>
 
-<script>
-  const slides = [
-    { file: "01.jpg", reveal: false },             // Вводный слайд
-    { file: "02.jpg", reveal: false },             // Работа 1 (описание)
-    { file: "03.jpg", reveal: true  },             // Работа 1 (оригинал)
-    { file: "04.jpg", reveal: false },             // Работа 2 (описание)
-    { file: "05.jpg", reveal: true  },             // Работа 2 (скрин 1)
-    { file: "06.jpg", reveal: false, fade: true }, // Работа 2 (описание 2) + затемнитель
-    { file: "07.jpg", reveal: true  },             // Работа 2 (скрин 2)
-    { file: "08.jpg", reveal: false },             // Работа 3 (описание)
-    { file: "09.jpg", reveal: true  },             // Работа 3 (оригинал)
-    { file: "10.jpg", reveal: false },             // Работа 4 (описание)
-    { file: "11.jpg", reveal: true  },             // Работа 4 (оригинал)
-    { file: "12.jpg", reveal: false },             // Финал / Внеконкурсная (часть 1)
-    { file: "13.jpg", reveal: false },             // Внеконкурсная (описание 1)
-    { file: "14.jpg", reveal: true  },             // Внеконкурсная (скрин 1)
-    { file: "15.jpg", reveal: false, fade: true }, // Внеконкурсная (описание 2) + затемнитель
-    { file: "16.jpg", reveal: true  },             // Внеконкурсная (скрин 2)
-    { file: "17.jpg", reveal: false, fade: true }  // Финальный слайд + затемнитель
-  ];
+<!-- Модальное окно пошагового голосования -->
+<div id="vote-modal">
+  <div class="wizard-box" onclick="event.stopPropagation()">
+    <div class="wizard-top-bar">
+      <div class="steps-nav" id="wiz-steps-nav"></div>
+      <div class="wizard-top-right">
+        <div class="lang-dropdown drop-down" id="wiz-lang-dropdown">
+          <button class="wiz-lang-btn" id="wiz-lang-toggle" type="button">
+            <span id="wiz-lang-label">RU</span><span class="lang-caret">▾</span>
+          </button>
+          <div class="lang-menu">
+            <button class="lang-menu-item active" data-lang="ru" type="button">RU</button>
+            <button class="lang-menu-item" data-lang="en" type="button">EN</button>
+            <button class="lang-menu-item" data-lang="pl" type="button">PL</button>
+            <button class="lang-menu-item" data-lang="de" type="button">DE</button>
+          </div>
+        </div>
+        <button class="wiz-close-btn" id="wiz-close-btn" type="button" title="Закрыть / Close">✕</button>
+      </div>
+    </div>
 
+    <div class="work-switcher">
+      <button class="side-arrow" id="wiz-prev-btn" type="button">‹</button>
+      <div class="work-header">
+        <img src="" alt="Preview" class="work-thumb" id="wiz-work-thumb">
+        <div>
+          <h3 class="work-title" id="wiz-work-title"></h3>
+          <div class="work-sub" id="wiz-work-sub"></div>
+        </div>
+      </div>
+      <button class="side-arrow" id="wiz-next-btn" type="button">›</button>
+    </div>
+
+    <div id="wiz-sliders-container"></div>
+
+    <button class="wiz-submit-btn" id="wiz-submit-all" type="button" disabled></button>
+    <div class="wiz-status-msg" id="wiz-status-msg"></div>
+  </div>
+</div>
+
+<!-- Увеличенный предпросмотр скриншота (крестик привязан к рамке самой картинки) -->
+<div class="zoom-overlay" id="wiz-zoom-overlay">
+  <div class="zoom-frame" onclick="event.stopPropagation()">
+    <button class="zoom-close-circle" id="wiz-zoom-close" type="button" title="Закрыть (Esc)">✕</button>
+    <img id="wiz-zoom-img" src="" alt="Full preview">
+  </div>
+  <div class="zoom-nav-bar" id="wiz-zoom-nav" onclick="event.stopPropagation()">
+    <button class="zoom-step-btn" id="wiz-zoom-prev" type="button">‹</button>
+    <span class="zoom-step-label" id="wiz-zoom-step">1 / 2</span>
+    <button class="zoom-step-btn" id="wiz-zoom-next" type="button">›</button>
+  </div>
+</div>
+<script>
+  // =========================================================================
+  // ЕДИНЫЙ ПУЛЬТ УПРАВЛЕНИЯ КОНКУРСОМ (меняется раз в год без фотошопа)
+  // =========================================================================
+  const CONTEST_CONFIG = {
+    year: "2026",
+    ribbonColor: "#d97706",
+    coverImage: "01.jpg",
+    voteScriptUrl: "https://google.com",
+    author: {
+      ru: "Арт: Дарья Плотникова",
+      en: "Art: Darya Plotnikova",
+      pl: "Grafika: Darya Plotnikova",
+      de: "Artwork: Darya Plotnikova"
+    }
+  };
+
+  const SUPPORTED_LANGS = ["ru", "en", "pl", "de"];
+
+  const uiDict = {
+    ru: {
+      pageTitle: `Конкурс скриншотов «Старое и новое» (${CONTEST_CONFIG.year} г.)`,
+      loading: "Загрузка галереи...",
+      loadingSlide: "Загрузка слайда...",
+      bgLoading: "Загрузка галереи",
+      startFs: "Смотреть презентацию во весь экран",
+      startFsTitle: "Развернуть во весь экран и начать просмотр",
+      goToWorks: "Перейти к работам →",
+      goToWorksTitle: "Перейти к первой работе",
+      fullscreen: "На весь экран",
+      fullscreenTitle: "Полный экран (F)",
+      exitFs: "Свернуть",
+      exitFsTitle: "Выйти из полноэкранного режима (F / Esc)",
+      homeTitle: "В начало (Home)",
+      prevTitle: "Назад (←)",
+      nextTitle: "Вперёд (→)",
+      revealHint: "Кликните или нажмите Пробел, чтобы открыть скриншот →",
+      introTitle: "Конкурс скриншотов «Старое и новое»",
+      introP1Html: 'Для лучшего погружения нажмите <span class="hl-cream">«Смотреть презентацию во весь экран»</span> внизу — или просто кликните по экрану, чтобы перейти к работам участников.',
+      introP2: "Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.",
+      introCtrlTitle: "Управление в режиме просмотра:",
+      introCtrlItemsHtml: [
+        '<span class="intro-ctrl-key">Вперёд:</span> Пробел, клик мышью или стрелка →',
+        '<span class="intro-ctrl-key">Назад:</span> стрелка ← (или прокрутка колёсиком)',
+        '<span class="intro-ctrl-key">Язык / Language:</span> переключатель RU | EN | PL | DE в углу или на нижней панели',
+        '<span class="intro-ctrl-key">Выход:</span> Esc'
+      ],
+      openVoteBtn: "★ Оценить работы участников (без регистрации)"
+    },
+    en: {
+      pageTitle: `Screenshot Contest «Old and New» (${CONTEST_CONFIG.year})`,
+      loading: "Loading gallery...",
+      loadingSlide: "Loading slide...",
+      bgLoading: "Loading gallery",
+      startFs: "Watch presentation in fullscreen",
+      startFsTitle: "Enter fullscreen and start viewing",
+      goToWorks: "Go to entries →",
+      goToWorksTitle: "Go to the first entry",
+      fullscreen: "Fullscreen",
+      fullscreenTitle: "Fullscreen (F)",
+      exitFs: "Exit",
+      exitFsTitle: "Exit fullscreen (F / Esc)",
+      homeTitle: "To start (Home)",
+      prevTitle: "Previous (←)",
+      nextTitle: "Next (→)",
+      revealHint: "Click or press Space to reveal the screenshot →",
+      introTitle: "Screenshot Contest «Old and New»",
+      introP1Html: 'For the best experience, click <span class="hl-cream">«Watch presentation in fullscreen»</span> below — or simply click anywhere on the screen to go to the entries.',
+      introP2: "Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.",
+      introCtrlTitle: "Viewer Controls:",
+      introCtrlItemsHtml: [
+        '<span class="intro-ctrl-key">Next:</span> Spacebar, mouse click, or → arrow',
+        '<span class="intro-ctrl-key">Previous:</span> ← arrow (or mouse wheel)',
+        '<span class="intro-ctrl-key">Language:</span> RU | EN | PL | DE switch in the corner or bottom bar',
+        '<span class="intro-ctrl-key">Exit:</span> Esc'
+      ],
+      openVoteBtn: "★ Rate the Entries (No Registration)"
+    },
+    pl: {
+      pageTitle: `Konkurs zrzutów ekranu «Stare i nowe» (${CONTEST_CONFIG.year})`,
+      loading: "Ładowanie galerii...",
+      loadingSlide: "Ładowanie slajdu...",
+      bgLoading: "Ładowanie galerii",
+      startFs: "Oglądaj prezentację na pełnym ekranie",
+      startFsTitle: "Włącz pełny ekran i rozpocznij oglądanie",
+      goToWorks: "Przejdź do prac →",
+      goToWorksTitle: "Przejdź do pierwszej pracy",
+      fullscreen: "Pełny ekran",
+      fullscreenTitle: "Pełny ekran (F)",
+      exitFs: "Zamknij",
+      exitFsTitle: "Wyjdź z pełnego ekranu (F / Esc)",
+      homeTitle: "Na początek (Home)",
+      prevTitle: "Wstecz (←)",
+      nextTitle: "Dalej (→)",
+      revealHint: "Kliknij lub naciśnij Spację, aby odsłonić zrzut ekranu →",
+      introTitle: "Konkurs zrzutów ekranu «Stare i nowe»",
+      introP1Html: 'Dla najlepszych wrażeń kliknij <span class="hl-cream">«Oglądaj prezentację na pełnym ekranie»</span> na dole — lub po prostu kliknij ekran, aby przejść do prac uczestników.',
+      introP2: "Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.",
+      introCtrlTitle: "Sterowanie w trybie przeglądania:",
+      introCtrlItemsHtml: [
+        '<span class="intro-ctrl-key">Dalej:</span> Spacja, kliknięcie myszą lub strzałka →',
+        '<span class="intro-ctrl-key">Wstecz:</span> strzałka ← (lub kółko myszy)',
+        '<span class="intro-ctrl-key">Język:</span> przełącznik RU | EN | PL | DE w rogu lub na dolnym pasku',
+        '<span class="intro-ctrl-key">Wyjście:</span> Esc'
+      ],
+      openVoteBtn: "★ Oceń prace uczestników (bez rejestracji)"
+    },
+    de: {
+      pageTitle: `Screenshot-Wettbewerb «Alt und Neu» (${CONTEST_CONFIG.year})`,
+      loading: "Galerie wird geladen...",
+      loadingSlide: "Folie wird geladen...",
+      bgLoading: "Galerie wird geladen",
+      startFs: "Präsentation im Vollbild ansehen",
+      startFsTitle: "Vollbild starten und ansehen",
+      goToWorks: "Zu den Beiträgen →",
+      goToWorksTitle: "Zum ersten Beitrag gehen",
+      fullscreen: "Vollbild",
+      fullscreenTitle: "Vollbild (F)",
+      exitFs: "Beenden",
+      exitFsTitle: "Vollbild verlassen (F / Esc)",
+      homeTitle: "Zum Anfang (Home)",
+      prevTitle: "Zurück (←)",
+      nextTitle: "Weiter (→)",
+      revealHint: "Klicken oder Leertaste drücken, um den Screenshot anzuzeigen →",
+      introTitle: "Screenshot-Wettbewerb «Alt und Neu»",
+      introP1Html: 'Für das beste Erlebnis klicke unten auf <span class="hl-cream">«Präsentation im Vollbild ansehen»</span> — oder klicke einfach auf den Bildschirm, um zu den Beiträgen zu gelangen.',
+      introP2: "Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.",
+      introCtrlTitle: "Steuerung im Ansichtsmodus:",
+      introCtrlItemsHtml: [
+        '<span class="intro-ctrl-key">Weiter:</span> Leertaste, Mausklick oder Pfeil →',
+        '<span class="intro-ctrl-key">Zurück:</span> Pfeil ← (oder Mausrad)',
+        '<span class="intro-ctrl-key">Sprache:</span> RU | EN | PL | DE Schalter in der Ecke oder unten',
+        '<span class="intro-ctrl-key">Beenden:</span> Esc'
+      ],
+      openVoteBtn: "★ Beiträge bewerten (ohne Registrierung)"
+    }
+  };
+  const slides = [
+    { file: CONTEST_CONFIG.coverImage, reveal: false },
+
+    // ==================== РАБОТА №1 ====================
+    {
+      file: "03.jpg", blur: true, reveal: false,
+      caption: {
+        ru: { badge: "Работа №1", title: "Монета", text: "" },
+        en: { badge: "Entry #1", title: "The Coin", text: "" },
+        pl: { badge: "Praca nr 1", title: "Moneta", text: "" },
+        de: { badge: "Beitrag Nr. 1", title: "Die Münze", text: "" }
+      }
+    },
+    { file: "03.jpg", reveal: true },
+
+    // ==================== РАБОТА №2 ====================
+    {
+      file: "05.jpg", blur: true, reveal: false,
+      caption: {
+        ru: {
+          badge: "Работа №2", step: "1 / 2",
+          title: "Старая и Новая жизнь Ксардаса",
+          text: "Ксардас ещё маг огня, но в его взгляде уже живёт зов тьмы — миг перед выбором."
+        },
+        en: {
+          badge: "Entry #2", step: "1 / 2",
+          title: "Xardas's Old and New Life",
+          text: "Xardas is still a Fire Mage, yet the call of darkness already lives in his gaze — the moment right before his choice."
+        },
+        pl: {
+          badge: "Praca nr 2", step: "1 / 2",
+          title: "Stare i Nowe życie Xardasa",
+          text: "Xardas jest jeszcze Magiem Ognia, ale w jego spojrzeniu już budzi się zew ciemności — chwila tuż przed wyborem."
+        },
+        de: {
+          badge: "Beitrag Nr. 2", step: "1 / 2",
+          title: "Xardas’ altes und neues Leben",
+          text: "Xardas ist noch ein Feuermagier, doch in seinem Blick lebt bereits der Ruf der Dunkelheit — der Augenblick kurz vor seiner Entscheidung."
+        }
+      }
+    },
+    { file: "05.jpg", reveal: true },
+    {
+      file: "07.jpg", blur: true, reveal: false, fade: true,
+      caption: {
+        ru: {
+          badge: "Работа №2", step: "2 / 2",
+          title: "Старая и Новая жизнь Ксардаса",
+          text: "Тьма стала его силой: теперь он не ищет запретное, а владеет им."
+        },
+        en: {
+          badge: "Entry #2", step: "2 / 2",
+          title: "Xardas's Old and New Life",
+          text: "Darkness has become his strength: now he no longer seeks the forbidden — he commands it."
+        },
+        pl: {
+          badge: "Praca nr 2", step: "2 / 2",
+          title: "Stare i Nowe życie Xardasa",
+          text: "Ciemność stała się jego siłą: teraz nie szuka już tego, co zakazane — lecz tym włada."
+        },
+        de: {
+          badge: "Beitrag Nr. 2", step: "2 / 2",
+          title: "Xardas’ altes und neues Leben",
+          text: "Die Dunkelheit wurde zu seiner Stärke: Jetzt sucht er nicht mehr das Verbotene — er beherrscht es."
+        }
+      }
+    },
+    { file: "07.jpg", reveal: true },
+
+    // ==================== РАБОТА №3 ====================
+    {
+      file: "09.jpg", blur: true, reveal: false,
+      caption: {
+        ru: { badge: "Работа №3", title: "Новое платье", text: "Мод: «В поисках сокровищ»" },
+        en: { badge: "Entry #3", title: "The New Dress", text: "Mod: «In Search of Treasure»" },
+        pl: { badge: "Praca nr 3", title: "Nowa suknia", text: "Mod: «W poszukiwaniu skarbów»" },
+        de: { badge: "Beitrag Nr. 3", title: "Das neue Kleid", text: "Mod: «Auf der Suche nach dem Schatz»" }
+      }
+    },
+    { file: "09.jpg", reveal: true },
+
+    // ==================== РАБОТА №4 ====================
+    {
+      file: "11.jpg", blur: true, reveal: false,
+      caption: {
+        ru: {
+          badge: "Работа №4",
+          title: "Честная конкуренция",
+          text: "Мод: «Грибники» + личная модификация\n\nПока Елена собирает грибы по старинке, Тилл вооружается плагином QuickLoot в виде магнито-лутарного ранца. Промчавшись мимо, он вытягивает почти всю её добычу, оставив девушке лишь пару грибов!\n\nВот такая вот нынче «честная конкуренция»!"
+        },
+        en: {
+          badge: "Entry #4",
+          title: "Fair Competition",
+          text: "Mod: «Mushroom Pickers» + personal modification\n\nWhile Elena gathers mushrooms the old-fashioned way, Till equips the QuickLoot plugin in the form of a magnetic looting backpack. Rushing past her, he vacuums up almost her entire haul, leaving the girl with just a couple of mushrooms!\n\nSo much for «fair competition» these days!"
+        },
+        pl: {
+          badge: "Praca nr 4",
+          title: "Uczciwa konkurencja",
+          text: "Mod: «Grzybiarze» + własna modyfikacja\n\nPodczas gdy Elena zbiera grzyby po staremu, Till wyposaża się we wtyczkę QuickLoot w postaci magnetycznego plecaka do zbierania łupów. Przebiegając obok, wciąga prawie całe jej zbiory, zostawiając dziewczynie zaledwie parę grzybów!\n\nOto dzisiejsza «uczciwa konkurencja»!"
+        },
+        de: {
+          badge: "Beitrag Nr. 4",
+          title: "Faire Konkurrenz",
+          text: "Mod: «Pilzsammler» + eigene Modifikation\n\nWährend Elena auf altmodische Weise Pilze sammelt, rüstet sich Till mit dem QuickLoot-Plugin in Form eines magnetischen Beuterucksacks aus. Im Vorbeilaufen saugt er fast ihre gesamte Ausbeute ein und lässt ihr nur ein paar Pilze übrig!\n\nSoviel zum Thema «faire Konkurrenz» heutzutage!"
+        }
+      }
+    },
+    { file: "11.jpg", reveal: true },
+
+    // ==================== ВНЕКОНКУРСНАЯ РАБОТА ====================
+    {
+      intermission: true, reveal: false,
+      intermissionData: {
+        ru: { title: "А теперь — внеконкурсная работа", sub: "(простите, но в голосовании не участвует)" },
+        en: { title: "And now — an out-of-competition entry", sub: "(sorry, this one isn't in the vote)" },
+        pl: { title: "A teraz — praca pozakonkursowa", sub: "(wybaczcie, ale nie bierze udziału w głosowaniu)" },
+        de: { title: "Und nun — ein Beitrag außer Konkurrenz", sub: "(sorry, dieser nimmt nicht an der Abstimmung teil)" }
+      }
+    },
+    {
+      file: "14.jpg", blur: true, reveal: false,
+      caption: {
+        ru: { badge: "Внеконкурсная работа", step: "1 / 2", title: "Орки", text: "Die By The Sword (1998)" },
+        en: { badge: "Out-of-Competition Entry", step: "1 / 2", title: "Orcs", text: "Die By The Sword (1998)" },
+        pl: { badge: "Praca pozakonkursowa", step: "1 / 2", title: "Orkowie", text: "Die By The Sword (1998)" },
+        de: { badge: "Außer Konkurrenz", step: "1 / 2", title: "Orks", text: "Die By The Sword (1998)" }
+      }
+    },
+    { file: "14.jpg", reveal: true },
+    {
+      file: "16.jpg", blur: true, reveal: false, fade: true,
+      caption: {
+        ru: { badge: "Внеконкурсная работа", step: "2 / 2", title: "Орки", text: "Gothic 1 (2001)" },
+        en: { badge: "Out-of-Competition Entry", step: "2 / 2", title: "Orcs", text: "Gothic 1 (2001)" },
+        pl: { badge: "Praca pozakonkursowa", step: "2 / 2", title: "Orkowie", text: "Gothic 1 (2001)" },
+        de: { badge: "Außer Konkurrenz", step: "2 / 2", title: "Orks", text: "Gothic 1 (2001)" }
+      }
+    },
+    { file: "16.jpg", reveal: true },
+
+    // ==================== ФИНАЛ ====================
+    {
+      final: true, fade: true,
+      finalData: {
+        ru: {
+          title: "Просмотр завершён!",
+          thanks: "Благодарим участников за отличные скриншоты, а зрителей — за внимание.",
+          vote: "Отдать свой голос за понравившиеся работы можно прямо здесь:",
+          discuss: "Поделиться впечатлениями и обсудить работы можно на площадках сообщества:",
+          linksHtml: '<span class="final-platform">World of Players RU</span> &nbsp;•&nbsp; <span class="final-platform">World of Morgrad RU</span> &nbsp;•&nbsp; <span class="final-platform">RPG Russia</span> &nbsp;•&nbsp; <span class="final-platform">ВК (Орден Хранителей)</span>',
+          footerHtml: 'Нажмите <b>Home</b> — вернуться к первому слайду &nbsp;|&nbsp; <b>Esc</b> — выйти из полного экрана'
+        },
+        en: {
+          title: "Viewing completed!",
+          thanks: "Thank you to the participants for the great screenshots, and to the viewers for your attention.",
+          vote: "You can cast your vote for your favorite entries right here:",
+          discuss: "Share your impressions and discuss the entries in community threads:",
+          linksHtml: '<span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span> &nbsp;•&nbsp; <span class="final-platform">World of Players</span>',
+          footerHtml: 'Press <b>Home</b> — return to the first slide &nbsp;|&nbsp; <b>Esc</b> — exit fullscreen'
+        },
+        pl: {
+          title: "Oglądanie zakończone!",
+          thanks: "Dziękujemy uczestnikom za wspaniałe zrzuty ekranu, a widzom za uwagę.",
+          vote: "Swój głos na ulubione prace możesz oddać bezpośrednio tutaj:",
+          discuss: "Podziel się wrażeniami i podyskutuj o pracach na forach społeczności:",
+          linksHtml: '<span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span> &nbsp;•&nbsp; <span class="final-platform">Bractwo Spolszczenia / Modding</span>',
+          footerHtml: 'Naciśnij <b>Home</b> — powrót do pierwszego slajdu &nbsp;|&nbsp; <b>Esc</b> — wyjdź z pełnego ekranu'
+        },
+        de: {
+          title: "Vorführung beendet!",
+          thanks: "Vielen Dank an die Teilnehmer für die großartigen Screenshots und an die Zuschauer für eure Aufmerksamkeit.",
+          vote: "Deine Stimme für deine Favoriten kannst du direkt hier abgeben:",
+          discuss: "Teile deine Eindrücke und diskutiere die Beiträge in der Community:",
+          linksHtml: '<span class="final-platform">World of Players DE</span> &nbsp;•&nbsp; <span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span>',
+          footerHtml: 'Drücke <b>Home</b> — zurück zur ersten Folie &nbsp;|&nbsp; <b>Esc</b> — Vollbild verlassen'
+        }
+      }
+    }
+  ];
   const HIDE_UI_ON_KEY = 1;
   const USE_CUBE_EFFECT = 1;
-  const START_BTN_POS = { leftPercent: 50, topPercent: 92 };
+  const START_BTN_POS = { leftPercent: 50, topPercent: 93 };
 
+  document.documentElement.style.setProperty('--ribbon-color', CONTEST_CONFIG.ribbonColor);
+  const ribbonEl = document.getElementById('intro-ribbon-year');
+  ribbonEl.textContent = CONTEST_CONFIG.year;
+  ribbonEl.style.color = CONTEST_CONFIG.ribbonTextColor || '#ffffff';
+
+  function detectInitialLang() {
+    const urlLang = (new URLSearchParams(window.location.search).get('lang') || '').toLowerCase();
+    if (SUPPORTED_LANGS.includes(urlLang)) return urlLang;
+
+    const navLangs = navigator.languages && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || navigator.userLanguage || 'en'];
+
+    for (const raw of navLangs) {
+      const code = raw.toLowerCase().slice(0, 2);
+      if (['ru', 'be', 'uk', 'kk'].includes(code)) return 'ru';
+      if (code === 'pl') return 'pl';
+      if (code === 'de') return 'de';
+      if (code === 'en') return 'en';
+    }
+    return 'en';
+  }
+
+  let currentLang = detectInitialLang();
   let currentIndex = -1;
-  let loadedCount = 0;
   let activeLayer = 'a';
   let transitionTimer = null;
+  let captionTimer = null;
+  let introUiTimer = null;
 
-  const cachedImages = [];
-  const loadedFlags = new Array(slides.length).fill(false);
-  const firstImg = new Image();
+  const imageCache = {};
+  const blurredCache = {};
+  const loadingPromises = {};
 
   const layerA = document.getElementById('layer-a');
   const layerB = document.getElementById('layer-b');
   const counterEl = document.getElementById('counter');
   const loaderEl = document.getElementById('loader');
+  const loaderText = document.getElementById('loader-text');
   const progressFill = document.getElementById('progress-fill');
   const bgLoaderEl = document.getElementById('bg-loader');
   const bgLoaderSep = document.getElementById('bg-loader-sep');
   const slideSpinner = document.getElementById('slide-spinner');
   const bottomBar = document.getElementById('bottom-bar');
+  const topLangSwitch = document.getElementById('top-lang-switch');
+  const barLangLabel = document.getElementById('bar-lang-label');
+  const wizLangLabel = document.getElementById('wiz-lang-label');
+  const introOverlay = document.getElementById('intro-overlay');
   const startFsBtn = document.getElementById('start-fs-btn');
   const startFsText = document.getElementById('start-fs-text');
   const startFsIcon = document.getElementById('start-fs-icon');
@@ -296,21 +1456,292 @@
   const fsIcon = document.getElementById('fs-icon');
   const prevBtn = document.getElementById('prev-btn');
   const nextBtn = document.getElementById('next-btn');
+  const homeBtn = document.getElementById('home-btn');
+  const voteModal = document.getElementById('vote-modal');
+  const zoomOverlay = document.getElementById('wiz-zoom-overlay');
 
-  // SVG-иконки для состояний полноэкранного режима
   const iconExpand = '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
   const iconCompress = '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>';
 
-  function positionStartButton() {
-    if (!firstImg.naturalWidth || !firstImg.naturalHeight) return;
+  function getLocalized(obj, lang) {
+    if (!obj) return null;
+    return obj[lang] || obj.en || obj.ru;
+  }
+
+  function createBlurredImage(src, img) {
+    if (blurredCache[src]) return blurredCache[src];
+    if (!img || !img.naturalWidth) return null;
+
+    try {
+      const w = 160;
+      const h = Math.max(90, Math.round(w * (img.naturalHeight / img.naturalWidth)));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const copy = new Uint8ClampedArray(data);
+      const radius = 6;
+
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            let r = 0, g = 0, b = 0, count = 0;
+            for (let ky = -radius; ky <= radius; ky++) {
+              const ny = Math.min(h - 1, Math.max(0, y + ky));
+              for (let kx = -radius; kx <= radius; kx++) {
+                const nx = Math.min(w - 1, Math.max(0, x + kx));
+                const idx = (ny * w + nx) * 4;
+                r += copy[idx];
+                g += copy[idx + 1];
+                b += copy[idx + 2];
+                count++;
+              }
+            }
+            const outIdx = (y * w + x) * 4;
+            const dim = pass === 1 ? 0.45 : 1;
+            data[outIdx] = (r / count) * dim;
+            data[outIdx + 1] = (g / count) * dim;
+            data[outIdx + 2] = (b / count) * dim;
+          }
+        }
+        if (pass === 0) copy.set(data);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      blurredCache[src] = canvas.toDataURL('image/jpeg', 0.85);
+      return blurredCache[src];
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getSlideFile(index) {
+    const f = slides[index].file;
+    if (!f) return null;
+    return typeof f === 'object' ? (f[currentLang] || f.en || f.ru) : f;
+  }
+
+  function loadImageFile(src) {
+    if (!src) return Promise.resolve(null);
+    if (imageCache[src]) return Promise.resolve(imageCache[src]);
+    if (loadingPromises[src]) return loadingPromises[src];
+
+    loadingPromises[src] = new Promise((resolve) => {
+      const img = new Image();
+      img.src = src;
+      const done = () => {
+        imageCache[src] = img;
+        resolve(img);
+      };
+      img.onload = () => {
+        if (img.decode) img.decode().then(done).catch(done);
+        else done();
+      };
+      img.onerror = done;
+    });
+    return loadingPromises[src];
+  }
+
+  function renderLayerContent(layerEl, index) {
+    const slide = slides[index];
+    const imgEl = layerEl.querySelector('.slide-img');
+
+    layerEl.classList.remove('has-final', 'has-intermission', 'is-blurred', 'fallback-blur', 'has-caption', 'is-reveal-slide');
+    if (slide.reveal) layerEl.classList.add('is-reveal-slide');
+
+    if (index === 0) {
+      layerEl.appendChild(introOverlay);
+      introOverlay.classList.add('visible');
+    } else if (introOverlay.parentElement === layerEl) {
+      introOverlay.classList.remove('visible');
+    }
+
+    if (slide.intermission) {
+      imgEl.style.display = 'none';
+      layerEl.classList.add('has-intermission');
+      const iData = getLocalized(slide.intermissionData, currentLang);
+      layerEl.querySelector('.intermission-title').textContent = iData.title;
+      layerEl.querySelector('.intermission-sub').textContent = iData.sub;
+      return;
+    }
+
+    if (slide.final) {
+      imgEl.style.display = 'none';
+      layerEl.classList.add('has-final');
+
+      const fData = getLocalized(slide.finalData, currentLang);
+      layerEl.querySelector('.final-title').textContent = fData.title;
+      layerEl.querySelector('.final-thanks').textContent = fData.thanks;
+      layerEl.querySelector('.final-vote').textContent = fData.vote;
+	  layerEl.querySelector('.final-discuss').textContent = fData.discuss || '';
+      layerEl.querySelector('.final-links').innerHTML = fData.linksHtml;
+      layerEl.querySelector('.final-footer').innerHTML = fData.footerHtml;
+
+      const voteBtn = layerEl.querySelector('.open-vote-btn');
+      voteBtn.textContent = uiDict[currentLang].openVoteBtn;
+      voteBtn.onclick = (e) => {
+        e.stopPropagation();
+        openVoteModal();
+      };
+
+      layerEl.querySelectorAll('.final-links a').forEach(a => {
+        a.onclick = (e) => e.stopPropagation();
+      });
+      return;
+    }
+
+    imgEl.style.display = 'block';
+
+    const src = getSlideFile(index);
+    const cached = imageCache[src];
+
+    if (slide.blur) {
+      const blurredUrl = cached ? createBlurredImage(src, cached) : null;
+      if (blurredUrl) {
+        imgEl.src = blurredUrl;
+      } else {
+        imgEl.src = cached ? cached.src : src;
+        layerEl.classList.add('fallback-blur');
+      }
+      layerEl.classList.add('is-blurred');
+    } else {
+      imgEl.src = cached ? cached.src : src;
+    }
+
+    const capData = getLocalized(slide.caption, currentLang);
+    if (capData) {
+      layerEl.classList.add('has-caption');
+      layerEl.querySelector('.caption-badge').textContent = capData.badge || '';
+      const stepEl = layerEl.querySelector('.caption-step');
+      stepEl.textContent = capData.step || '';
+      stepEl.style.display = capData.step ? 'inline-block' : 'none';
+      layerEl.querySelector('.caption-title').textContent = capData.title || '';
+      layerEl.querySelector('.caption-text').textContent = capData.text || '';
+      layerEl.querySelector('.caption-hint').textContent = uiDict[currentLang].revealHint;
+    }
+  }
+  function renderIntroText() {
+    const t = uiDict[currentLang];
+    document.getElementById('intro-title').textContent = t.introTitle;
+    document.getElementById('intro-p1').innerHTML = t.introP1Html;
+    document.getElementById('intro-p2').textContent = t.introP2;
+    document.getElementById('intro-ctrl-title').textContent = t.introCtrlTitle;
+    document.getElementById('intro-author').textContent = getLocalized(CONTEST_CONFIG.author, currentLang);
+
+    const listEl = document.getElementById('intro-ctrl-list');
+    listEl.innerHTML = '';
+    t.introCtrlItemsHtml.forEach(itemHtml => {
+      const li = document.createElement('li');
+      li.innerHTML = itemHtml;
+      listEl.appendChild(li);
+    });
+  }
+
+  function setLanguage(lang) {
+    if (!SUPPORTED_LANGS.includes(lang)) lang = 'en';
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    const t = uiDict[lang];
+
+    document.title = t.pageTitle;
+    loaderText.textContent = t.loading;
+    slideSpinner.textContent = t.loadingSlide;
+    homeBtn.title = t.homeTitle;
+    prevBtn.title = t.prevTitle;
+    nextBtn.title = t.nextTitle;
+    barLangLabel.textContent = lang.toUpperCase();
+    wizLangLabel.textContent = lang.toUpperCase();
+
+    document.querySelectorAll('.lang-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+    document.querySelectorAll('.lang-menu-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    renderIntroText();
+    updateUIState();
+    if (voteModal.classList.contains('open')) renderWizard();
+
+    if (currentIndex >= 0) {
+      const curLayer = activeLayer === 'a' ? layerA : layerB;
+      const src = getSlideFile(currentIndex);
+      loadImageFile(src).then(() => {
+        renderLayerContent(curLayer, currentIndex);
+        if (currentIndex === 0) positionIntroElements();
+      });
+    }
+  }
+
+  document.querySelectorAll('.lang-pill').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setLanguage(btn.dataset.lang);
+    });
+  });
+
+  function setupLangDropdown(dropdownId, triggerId) {
+    const dropdown = document.getElementById(dropdownId);
+    const trigger = document.getElementById(triggerId);
+    let openedByHold = false;
+
+    trigger.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (!dropdown.classList.contains('open')) {
+        closeAllDropdowns();
+        dropdown.classList.add('open');
+        openedByHold = true;
+      } else {
+        dropdown.classList.remove('open');
+        openedByHold = false;
+      }
+    });
+
+    dropdown.querySelectorAll('.lang-menu-item').forEach(item => {
+      item.addEventListener('pointerup', (e) => {
+        e.stopPropagation();
+        setLanguage(item.dataset.lang);
+        closeAllDropdowns();
+      });
+      item.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setLanguage(item.dataset.lang);
+        closeAllDropdowns();
+      });
+    });
+
+    document.addEventListener('pointerup', () => {
+      if (openedByHold) openedByHold = false;
+    });
+  }
+
+  function closeAllDropdowns() {
+    document.querySelectorAll('.lang-dropdown.open').forEach(d => d.classList.remove('open'));
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.lang-dropdown')) closeAllDropdowns();
+  });
+
+  setupLangDropdown('bar-lang-dropdown', 'bar-lang-btn');
+  setupLangDropdown('wiz-lang-dropdown', 'wiz-lang-toggle');
+
+  function positionIntroElements() {
+    const firstSrc = getSlideFile(0);
+    const img = imageCache[firstSrc];
+    const natW = (img && img.naturalWidth) ? img.naturalWidth : 1280;
+    const natH = (img && img.naturalHeight) ? img.naturalHeight : 720;
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const imgRatio = firstImg.naturalWidth / firstImg.naturalHeight;
+    const imgRatio = natW / natH;
     const winRatio = vw / vh;
 
     let renderW, renderH, offsetX, offsetY;
-
     if (winRatio > imgRatio) {
       renderH = vh;
       renderW = vh * imgRatio;
@@ -323,36 +1754,60 @@
       offsetY = (vh - renderH) / 2;
     }
 
-    const scale = Math.max(0.65, Math.min(1.15, renderW / 1280));
+    const baseW = 1280;
+    const baseH = baseW / imgRatio;
+    const exactScale = renderW / baseW;
+
+    introOverlay.style.width = `${baseW}px`;
+    introOverlay.style.height = `${baseH}px`;
+    introOverlay.style.left = `${offsetX / exactScale}px`;
+    introOverlay.style.top = `${offsetY / exactScale}px`;
+    introOverlay.style.transform = 'none';
+    introOverlay.style.zoom = exactScale;
+
+    topLangSwitch.style.left = `${offsetX + renderW * 0.045}px`;
+    topLangSwitch.style.top = `${offsetY + renderH * 0.055}px`;
+    topLangSwitch.style.transform = `translateY(-100%) scale(${exactScale})`;
+
+    const btnScale = Math.max(0.65, Math.min(1.15, renderW / 1280));
     const x = offsetX + (renderW * START_BTN_POS.leftPercent / 100);
     const y = offsetY + (renderH * START_BTN_POS.topPercent / 100);
-
     startFsBtn.style.left = `${x}px`;
     startFsBtn.style.top = `${y}px`;
-    startFsBtn.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    startFsBtn.style.transform = `translate(-50%, -50%) scale(${btnScale})`;
   }
 
-  window.addEventListener('resize', positionStartButton);
+  window.addEventListener('resize', positionIntroElements);
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', positionStartButton);
+    window.visualViewport.addEventListener('resize', positionIntroElements);
   }
 
   function updateUIState() {
     const isFs = Boolean(document.fullscreenElement);
+    const t = uiDict[currentLang];
+
+    clearTimeout(introUiTimer);
 
     if (currentIndex === 0) {
-      startFsBtn.classList.remove('hidden');
       bottomBar.classList.add('on-first-slide');
-      startFsText.textContent = isFs ? 'Перейти к работам →' : 'Смотреть презентацию во весь экран';
-      startFsBtn.title = isFs ? 'Перейти к первой работе' : 'Развернуть во весь экран и начать просмотр';
+      startFsText.textContent = isFs ? t.goToWorks : t.startFs;
+      startFsBtn.title = isFs ? t.goToWorksTitle : t.startFsTitle;
       startFsIcon.style.display = isFs ? 'none' : 'block';
+
+      introUiTimer = setTimeout(() => {
+        if (currentIndex === 0) {
+          startFsBtn.classList.remove('hidden');
+          topLangSwitch.classList.remove('hidden');
+        }
+      }, 650);
     } else {
       startFsBtn.classList.add('hidden');
+      topLangSwitch.classList.add('hidden');
       bottomBar.classList.remove('on-first-slide');
     }
 
-    fsText.textContent = isFs ? 'Свернуть' : 'На весь экран';
-    fsBtn.title = isFs ? 'Выйти из полноэкранного режима (F / Esc)' : 'Полный экран (F)';
+    fsText.textContent = isFs ? t.exitFs : t.fullscreen;
+    fsBtn.title = isFs ? t.exitFsTitle : t.fullscreenTitle;
     fsIcon.innerHTML = isFs ? iconCompress : iconExpand;
 
     prevBtn.classList.toggle('edge-hidden', currentIndex === 0);
@@ -371,61 +1826,45 @@
 
   document.addEventListener('fullscreenchange', updateUIState);
 
-  // Шаг 1: Приоритетная загрузка самого первого слайда
+  setLanguage(currentLang);
   progressFill.style.width = '40%';
-  firstImg.src = slides[0].file;
-  firstImg.onload = firstImg.onerror = () => {
-    loadedFlags[0] = true;
-    loadedCount = 1;
-    cachedImages[0] = firstImg;
+
+  counterEl.textContent = `1 / ${slides.length}`;
+  positionIntroElements();
+  loadImageFile(getSlideFile(0)).then(() => {
     progressFill.style.width = '100%';
-
     showSlide(0, true);
-    positionStartButton();
+    positionIntroElements();
     setTimeout(() => loaderEl.classList.add('hidden'), 150);
-    bgLoaderEl.textContent = `Загрузка галереи: ${Math.round((1 / slides.length) * 100)}%`;
+    preloadAllUnique();
+  });
 
-    loadRemainingSlides(1);
-  };
+  async function preloadAllUnique() {
+    const uniqueFiles = [...new Set(slides.map((_, i) => getSlideFile(i)).filter(Boolean))];
+    let done = 0;
 
-  function loadRemainingSlides(index) {
-    if (index >= slides.length) return;
+    for (const src of uniqueFiles) {
+      const img = await loadImageFile(src);
+      if (slides.some(s => s.blur && (s.file === src || Object.values(s.file || {}).includes(src)))) {
+        createBlurredImage(src, img);
+      }
 
-    const img = new Image();
-    img.src = slides[index].file;
+      done++;
+      const percent = Math.round((done / uniqueFiles.length) * 100);
+      bgLoaderEl.textContent = `${uiDict[currentLang].bgLoading}: ${percent}%`;
 
-    const onReady = () => {
-      loadedFlags[index] = true;
-      loadedCount++;
-      cachedImages[index] = img;
-
-      const percent = Math.round((loadedCount / slides.length) * 100);
-      bgLoaderEl.textContent = `Загрузка галереи: ${percent}%`;
-
-      if (currentIndex === index) {
+      if (currentIndex >= 0 && getSlideFile(currentIndex) === src) {
         slideSpinner.style.display = 'none';
         const curEl = activeLayer === 'a' ? layerA : layerB;
+        renderLayerContent(curEl, currentIndex);
         curEl.style.opacity = '1';
       }
+    }
 
-      if (loadedCount === slides.length) {
-        setTimeout(() => {
-          bgLoaderEl.style.display = 'none';
-          bgLoaderSep.style.display = 'none';
-        }, 1000);
-      }
-
-      loadRemainingSlides(index + 1);
-    };
-
-    img.onload = () => {
-      if (img.decode) {
-        img.decode().then(onReady).catch(onReady);
-      } else {
-        onReady();
-      }
-    };
-    img.onerror = onReady;
+    setTimeout(() => {
+      bgLoaderEl.style.display = 'none';
+      bgLoaderSep.style.display = 'none';
+    }, 1000);
   }
 
   function showSlide(index, instant = false) {
@@ -433,18 +1872,31 @@
     if (index >= slides.length) index = slides.length - 1;
     if (index === currentIndex && !instant) return;
 
+    closeAllDropdowns();
     const prevIndex = currentIndex;
     const dir = index > currentIndex ? 1 : -1;
     currentIndex = index;
     counterEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+
+    startFsBtn.classList.add('hidden');
+    topLangSwitch.classList.add('hidden');
+
     updateUIState();
     clearTimeout(transitionTimer);
+    clearTimeout(captionTimer);
+
+    const stage = document.getElementById('stage');
+    stage.style.perspective = 'none';
 
     const outEl = activeLayer === 'a' ? layerA : layerB;
     const inEl = activeLayer === 'a' ? layerB : layerA;
     activeLayer = activeLayer === 'a' ? 'b' : 'a';
 
-    inEl.src = cachedImages[currentIndex] ? cachedImages[currentIndex].src : slides[currentIndex].file;
+    inEl.classList.remove('caption-visible');
+    outEl.classList.remove('caption-visible');
+
+    const targetSrc = getSlideFile(currentIndex);
+    renderLayerContent(inEl, currentIndex);
 
     inEl.style.transition = 'none';
     outEl.style.transition = 'none';
@@ -456,14 +1908,28 @@
     if (instant) {
       inEl.style.opacity = '1';
       outEl.style.opacity = '0';
+      inEl.classList.add('caption-visible');
+      if (currentIndex === 0) {
+        clearTimeout(introUiTimer);
+        startFsBtn.classList.remove('hidden');
+        topLangSwitch.classList.remove('hidden');
+      }
       return;
     }
 
-    if (!loadedFlags[currentIndex]) {
+    if (targetSrc && !imageCache[targetSrc]) {
       outEl.style.transition = 'opacity 0.3s ease';
       outEl.style.opacity = '0.15';
       inEl.style.opacity = '0';
       slideSpinner.style.display = 'block';
+      loadImageFile(targetSrc).then(() => {
+        if (currentIndex === index) {
+          renderLayerContent(inEl, currentIndex);
+          slideSpinner.style.display = 'none';
+          inEl.style.opacity = '1';
+          inEl.classList.add('caption-visible');
+        }
+      });
       return;
     }
 
@@ -483,6 +1949,7 @@
         outEl.style.opacity = '0';
       }, 600);
     } else if (USE_CUBE_EFFECT === 1 && !slides[currentIndex].fade && !slides[prevIndex]?.fade) {
+      stage.style.perspective = '2200px';
       inEl.style.zIndex = '2';
       outEl.style.zIndex = '1';
 
@@ -504,10 +1971,18 @@
       outEl.style.transform = `translateX(${-dir * 100}%) rotateY(${-dir * 90}deg)`;
       outEl.style.opacity = '0.2';
 
+      captionTimer = setTimeout(() => {
+        inEl.classList.add('caption-visible');
+      }, 650);
+
       transitionTimer = setTimeout(() => {
+        stage.style.perspective = 'none';
         outEl.style.transition = 'none';
         outEl.style.opacity = '0';
         outEl.style.transform = 'none';
+
+        inEl.style.transition = 'none';
+        inEl.style.transform = 'none';
       }, 1100);
     } else {
       inEl.style.zIndex = '2';
@@ -515,6 +1990,7 @@
       outEl.style.transition = 'opacity 0.3s ease';
       outEl.style.opacity = '0';
       inEl.style.opacity = '0';
+      inEl.classList.add('caption-visible');
 
       transitionTimer = setTimeout(() => {
         void inEl.offsetWidth;
@@ -528,17 +2004,38 @@
     btn.addEventListener('focus', () => btn.blur());
   });
 
-  document.getElementById('home-btn').onclick = () => showSlide(0);
+  homeBtn.onclick = () => showSlide(0);
   prevBtn.onclick = () => showSlide(currentIndex - 1);
   nextBtn.onclick = () => showSlide(currentIndex + 1);
   fsBtn.onclick = toggleFullscreen;
 
   document.getElementById('stage').onclick = (e) => {
+    if (voteModal.classList.contains('open')) return;
     if (e.clientX > window.innerWidth * 0.3) showSlide(currentIndex + 1);
     else showSlide(currentIndex - 1);
   };
+  let wheelLock = false;
 
   document.addEventListener('keydown', (e) => {
+    const isZoomOpen = zoomOverlay.style.display === 'flex';
+    if (isZoomOpen) {
+      if (e.key === 'Escape') {
+        zoomOverlay.style.display = 'none';
+      } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        stepZoomImage(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        stepZoomImage(-1);
+      }
+      return;
+    }
+
+    if (voteModal.classList.contains('open')) {
+      if (e.key === 'Escape') closeVoteModal();
+      return;
+    }
+
     if (e.repeat) return;
     if (e.key === ' ' || e.code === 'Space') {
       e.preventDefault();
@@ -554,8 +2051,16 @@
     }
   });
 
-  let wheelLock = false;
   document.addEventListener('wheel', (e) => {
+    if (zoomOverlay.style.display === 'flex') {
+      if (wheelLock) return;
+      wheelLock = true;
+      if (e.deltaY > 0) stepZoomImage(1);
+      else if (e.deltaY < 0) stepZoomImage(-1);
+      setTimeout(() => wheelLock = false, 300);
+      return;
+    }
+    if (voteModal.classList.contains('open')) return;
     if (wheelLock) return;
     wheelLock = true;
     if (e.deltaY > 0) showSlide(currentIndex + 1);
@@ -565,11 +2070,13 @@
 
   let touchStartX = 0;
   document.addEventListener('touchstart', (e) => {
+    if (voteModal.classList.contains('open') || zoomOverlay.style.display === 'flex') return;
     touchStartX = e.changedTouches[0].screenX;
     resetIdle();
   }, { passive: true });
 
   document.addEventListener('touchend', (e) => {
+    if (voteModal.classList.contains('open') || zoomOverlay.style.display === 'flex') return;
     const diffX = touchStartX - e.changedTouches[0].screenX;
     if (Math.abs(diffX) > 45) {
       if (diffX > 0) showSlide(currentIndex + 1);
@@ -591,12 +2098,358 @@
     clearTimeout(idleTimer);
     idleTimer = setTimeout(() => document.body.classList.add('idle'), 2000);
   }
-
   document.addEventListener('mousemove', resetIdle);
   if (HIDE_UI_ON_KEY === 0) {
     document.addEventListener('keydown', resetIdle);
   }
   resetIdle();
+
+  // =========================================================================
+  // ЛОГИКА ПОШАГОВОГО МАСТЕРА ГОЛОСОВАНИЯ (WIZARD)
+  // =========================================================================
+  const contestWorks = [];
+  const worksMap = new Map();
+  slides.forEach(s => {
+    if (s.caption && s.file) {
+      const ruBadge = s.caption.ru?.badge || "";
+      if (ruBadge.toLowerCase().includes("внеконкурс")) return;
+      const imgFile = typeof s.file === 'object' ? (s.file.ru || s.file.en) : s.file;
+      if (!worksMap.has(ruBadge)) {
+        const entry = {
+          id: `${ruBadge}: ${s.caption.ru?.title || ""}`,
+          caption: s.caption,
+          img: imgFile,
+          imgs: [imgFile]
+        };
+        worksMap.set(ruBadge, entry);
+        contestWorks.push(entry);
+      } else {
+        const existing = worksMap.get(ruBadge);
+        if (!existing.imgs.includes(imgFile)) existing.imgs.push(imgFile);
+      }
+    }
+  });
+
+  const wizDict = {
+    ru: {
+      sub: "Нажмите на картинку для увеличения • Оцените все 4 критерия",
+      prevTitle: "Предыдущая работа",
+      nextTitle: "Следующая работа",
+      rateHint: (d, t) => `Оцените все работы (оценено ${d} из ${t})`,
+      submitReady: (d, t) => `Отправить все голоса (${d} из ${t}) ✓`,
+      sending: "Отправка оценок...",
+      success: "Готово! Все ваши оценки успешно учтены.",
+      error: "Ошибка отправки. Попробуйте ещё раз."
+    },
+    en: {
+      sub: "Click thumbnail to zoom • Rate all 4 criteria",
+      prevTitle: "Previous entry",
+      nextTitle: "Next entry",
+      rateHint: (d, t) => `Rate all entries (rated ${d} of ${t})`,
+      submitReady: (d, t) => `Submit all votes (${d} of ${t}) ✓`,
+      sending: "Submitting your votes...",
+      success: "Done! All your ratings have been recorded.",
+      error: "Error sending votes. Try again."
+    },
+    pl: {
+      sub: "Kliknij miniaturę, aby powiększyć • Oceń wszystkie 4 kryteria",
+      prevTitle: "Poprzednia praca",
+      nextTitle: "Następna praca",
+      rateHint: (d, t) => `Oceń wszystkie prace (oceniono ${d} z ${t})`,
+      submitReady: (d, t) => `Wyślij wszystkie głosy (${d} z ${t}) ✓`,
+      sending: "Wysyłanie ocen...",
+      success: "Gotowe! Wszystkie Twoje oceny zostały zapisane.",
+      error: "Błąd wysyłania. Spróbuj ponownie."
+    },
+    de: {
+      sub: "Vorschaubild zum Vergrößern anklicken • Bewerte alle 4 Kriterien",
+      prevTitle: "Vorheriger Beitrag",
+      nextTitle: "Nächster Beitrag",
+      rateHint: (d, t) => `Bewerte alle Beiträge (bewertet ${d} von ${t})`,
+      submitReady: (d, t) => `Alle Stimmen absenden (${d} von ${t}) ✓`,
+      sending: "Bewertungen werden gesendet...",
+      success: "Fertig! Alle deine Bewertungen wurden gespeichert.",
+      error: "Sendefehler. Bitte versuche es erneut."
+    }
+  };
+
+  const criteriaList = [
+    { key: "c1", ru: "Сюжет и идея", en: "Story & Idea", pl: "Fabuła i pomysł", de: "Story & Idee" },
+    { key: "c2", ru: "Юмор и эмоции", en: "Humor & Emotion", pl: "Humor i emocje", de: "Humor & Emotionen" },
+    { key: "c3", ru: "Атмосфера", en: "Atmosphere", pl: "Atmosfera", de: "Atmosphäre" },
+    { key: "c4", ru: "Сложность постановки", en: "Technical Skill", pl: "Trudność inscenizacji", de: "Aufwand der Inszenierung" }
+  ];
+
+  let wizIndex = 0;
+  const wizState = contestWorks.map(() => ({
+    c1: { val: 1, touched: false },
+    c2: { val: 1, touched: false },
+    c3: { val: 1, touched: false },
+    c4: { val: 1, touched: false }
+  }));
+
+  function isWorkComplete(idx) {
+    const s = wizState[idx];
+    return s && s.c1.touched && s.c2.touched && s.c3.touched && s.c4.touched;
+  }
+
+  function openVoteModal() {
+    wizIndex = 0;
+    voteModal.classList.add('open');
+    renderWizard();
+  }
+
+  function closeVoteModal() {
+    closeAllDropdowns();
+    voteModal.classList.remove('open');
+  }
+
+  voteModal.addEventListener('click', closeVoteModal);
+  document.getElementById('wiz-close-btn').onclick = closeVoteModal;
+
+  function renderWizard() {
+    if (!contestWorks.length) return;
+    const work = contestWorks[wizIndex];
+    const workState = wizState[wizIndex];
+    const wt = wizDict[currentLang] || wizDict.en;
+    const cap = getLocalized(work.caption, currentLang);
+
+    const nav = document.getElementById("wiz-steps-nav");
+    nav.innerHTML = "";
+    contestWorks.forEach((_, idx) => {
+      const dot = document.createElement("div");
+      const complete = isWorkComplete(idx);
+      dot.className = "step-dot" + (idx === wizIndex ? " active" : "") + (complete ? " done" : "");
+      dot.textContent = idx + 1;
+      dot.onclick = () => { wizIndex = idx; renderWizard(); };
+      nav.appendChild(dot);
+    });
+
+    document.getElementById("wiz-work-thumb").src = work.img;
+    document.getElementById("wiz-work-title").textContent = cap.title  ? `${cap.badge} — «${cap.title}»`  : cap.badge;
+    document.getElementById("wiz-work-sub").textContent = wt.sub;
+
+    const prevW = document.getElementById("wiz-prev-btn");
+    const nextW = document.getElementById("wiz-next-btn");
+    prevW.title = wt.prevTitle;
+    nextW.title = wt.nextTitle;
+    prevW.disabled = wizIndex === 0;
+    nextW.disabled = wizIndex === contestWorks.length - 1;
+
+    const container = document.getElementById("wiz-sliders-container");
+    container.innerHTML = "";
+
+    criteriaList.forEach(crit => {
+      const item = workState[crit.key];
+      const row = document.createElement("div");
+      row.className = "slider-row";
+
+      const labelDiv = document.createElement("div");
+      labelDiv.className = "slider-label";
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = crit[currentLang] || crit.en;
+
+      const valSpan = document.createElement("span");
+      valSpan.className = "val-badge" + (item.touched ? " touched" : "");
+      valSpan.textContent = item.touched ? `${item.val} / 10` : "— / 10";
+
+      labelDiv.appendChild(nameSpan);
+      labelDiv.appendChild(valSpan);
+
+      const wrap = document.createElement("div");
+      wrap.className = "custom-slider-wrap" + (item.touched ? " touched" : "");
+
+      const track = document.createElement("div");
+      track.className = "slider-track";
+
+      const fill = document.createElement("div");
+      fill.className = "slider-fill";
+      const pct = ((item.val - 1) / 9) * 100;
+      fill.style.width = item.touched ? `${pct}%` : "0%";
+      track.appendChild(fill);
+
+      const dotsWrap = document.createElement("div");
+      dotsWrap.className = "slider-dots";
+      const dotElems = [];
+      for (let i = 1; i <= 10; i++) {
+        const d = document.createElement("span");
+        if (item.touched && i <= item.val) d.classList.add("passed");
+        dotsWrap.appendChild(d);
+        dotElems.push(d);
+      }
+
+      const input = document.createElement("input");
+      input.type = "range";
+      input.className = "gothic-range";
+      input.min = "1";
+      input.max = "10";
+      input.value = item.val;
+
+      const activateSlider = (e) => {
+        const val = Number(e.target.value);
+        item.val = val;
+        item.touched = true;
+
+        valSpan.textContent = `${val} / 10`;
+        valSpan.classList.add("touched");
+        wrap.classList.add("touched");
+
+        const currentPct = ((val - 1) / 9) * 100;
+        fill.style.width = `${currentPct}%`;
+
+        dotElems.forEach((d, idx) => {
+          if (idx + 1 <= val) d.classList.add("passed");
+          else d.classList.remove("passed");
+        });
+
+        updateWizardProgress();
+      };
+
+      input.addEventListener("input", activateSlider);
+      input.addEventListener("pointerdown", activateSlider);
+
+      wrap.appendChild(track);
+      wrap.appendChild(dotsWrap);
+      wrap.appendChild(input);
+
+      row.appendChild(labelDiv);
+      row.appendChild(wrap);
+      container.appendChild(row);
+    });
+
+    updateWizardProgress();
+  }
+
+  function updateWizardProgress() {
+    const wt = wizDict[currentLang] || wizDict.en;
+    const dots = document.querySelectorAll("#wiz-steps-nav .step-dot");
+    let completedCount = 0;
+
+    contestWorks.forEach((_, idx) => {
+      const complete = isWorkComplete(idx);
+      if (complete) completedCount++;
+      if (dots[idx]) {
+        dots[idx].className = "step-dot" + (idx === wizIndex ? " active" : "") + (complete ? " done" : "");
+        dots[idx].textContent = idx + 1;
+      }
+    });
+
+    const submitBtn = document.getElementById("wiz-submit-all");
+    const allDone = completedCount === contestWorks.length;
+    submitBtn.disabled = !allDone;
+    if (allDone) {
+      submitBtn.classList.add("ready");
+      submitBtn.textContent = wt.submitReady(completedCount, contestWorks.length);
+    } else {
+      submitBtn.classList.remove("ready");
+      submitBtn.textContent = wt.rateHint(completedCount, contestWorks.length);
+    }
+  }
+
+  document.getElementById("wiz-prev-btn").onclick = () => { if (wizIndex > 0) { wizIndex--; renderWizard(); } };
+  document.getElementById("wiz-next-btn").onclick = () => { if (wizIndex < contestWorks.length - 1) { wizIndex++; renderWizard(); } };
+
+  // Предпросмотр скриншотов в увеличенном режиме
+  let zoomImgIdx = 0;
+  const zoomImgEl = document.getElementById("wiz-zoom-img");
+  const zoomNavBar = document.getElementById("wiz-zoom-nav");
+
+  function renderZoomImage() {
+    const imgs = contestWorks[wizIndex].imgs;
+    zoomImgEl.src = imgs[zoomImgIdx];
+    if (imgs.length > 1) {
+      zoomNavBar.classList.add("visible");
+      document.getElementById("wiz-zoom-step").textContent = `${zoomImgIdx + 1} / ${imgs.length}`;
+      document.getElementById("wiz-zoom-prev").disabled = zoomImgIdx === 0;
+      document.getElementById("wiz-zoom-next").disabled = zoomImgIdx === imgs.length - 1;
+    } else {
+      zoomNavBar.classList.remove("visible");
+    }
+  }
+
+  function stepZoomImage(delta) {
+    const imgs = contestWorks[wizIndex].imgs;
+    const next = zoomImgIdx + delta;
+    if (next >= 0 && next < imgs.length) {
+      zoomImgIdx = next;
+      renderZoomImage();
+    }
+  }
+
+  document.getElementById("wiz-work-thumb").onclick = () => {
+    zoomImgIdx = 0;
+    renderZoomImage();
+    zoomOverlay.style.display = "flex";
+  };
+  document.getElementById("wiz-zoom-prev").onclick = () => stepZoomImage(-1);
+  document.getElementById("wiz-zoom-next").onclick = () => stepZoomImage(1);
+  document.getElementById("wiz-zoom-close").onclick = (e) => {
+    e.stopPropagation();
+    zoomOverlay.style.display = "none";
+  };
+  zoomOverlay.onclick = () => {
+    zoomOverlay.style.display = "none";
+  };
+
+async function getBrowserFingerprint() {
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d');
+ctx.textBaseline = "top";
+ctx.font = "14px 'Arial'";
+ctx.fillStyle = "#f60";
+ctx.fillRect(125, 1, 62, 20);
+ctx.fillStyle = "#069";
+ctx.fillText("GothicVote_FP_2027", 2, 15);
+const raw = [
+navigator.userAgent,
+navigator.language,
+screen.width + "x" + screen.height + "x" + screen.colorDepth,
+Intl.DateTimeFormat().resolvedOptions().timeZone,
+navigator.hardwareConcurrency || "unknown",
+canvas.toDataURL()
+].join("|||");
+const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+}
+async function getUserIP() {
+try {
+const res = await fetch("https://ipify.org");
+const data = await res.json();
+return data.ip;
+} catch (e) {
+return "blocked_or_offline";
+}
+}
+document.getElementById("wiz-submit-all").onclick = async () => {
+const btn = document.getElementById("wiz-submit-all");
+const status = document.getElementById("wiz-status-msg");
+const wt = wizDict[currentLang] || wizDict.en;
+btn.disabled = true;
+status.style.color = "#d4a359";
+status.textContent = wt.sending;
+const [ip, fp] = await Promise.all([getUserIP(), getBrowserFingerprint()]);
+const votesPayload = contestWorks.map((w, idx) => ({
+workId: w.id,
+c1: wizState[idx].c1.val,
+c2: wizState[idx].c2.val,
+c3: wizState[idx].c3.val,
+c4: wizState[idx].c4.val
+}));
+try {
+await fetch(CONTEST_CONFIG.voteScriptUrl, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ ip, fp, votes: votesPayload })
+});
+status.style.color = "#8bc34a";
+status.textContent = wt.success;
+} catch (e) {
+status.style.color = "#e57373";
+status.textContent = wt.error;
+btn.disabled = false;
+}};
 </script>
 </body>
 </html>

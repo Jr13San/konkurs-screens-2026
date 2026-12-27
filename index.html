@@ -1473,7 +1473,7 @@
     if (!img || !img.naturalWidth) return null;
 
     try {
-      const w = 160;
+      const w = 320; /*  160 */
       const h = Math.max(90, Math.round(w * (img.naturalHeight / img.naturalWidth)));
       const canvas = document.createElement('canvas');
       canvas.width = w;
@@ -1484,7 +1484,7 @@
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
       const copy = new Uint8ClampedArray(data);
-      const radius = 6;
+      const radius = 3; /* 6 */
 
       for (let pass = 0; pass < 2; pass++) {
         for (let y = 0; y < h; y++) {

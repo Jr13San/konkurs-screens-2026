@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Конкурс скриншотов «Старое и новое»</title>
-
+<script src="https://cloudflare.com" async defer></script>
 <!-- Карточка-превью для Telegram, ВК, Discord -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Конкурс скриншотов «Старое и новое»">
@@ -1062,6 +1062,7 @@
     </div>
 
     <div id="wiz-sliders-container"></div>
+	<div id="cf-turnstile-box" style="margin-top: 14px; display: flex; justify-content: center; min-height: 65px;"></div>
 
     <button class="wiz-submit-btn" id="wiz-submit-all" type="button" disabled></button>
     <div class="wiz-status-msg" id="wiz-status-msg"></div>
@@ -2194,10 +2195,11 @@
   }
 
   function openVoteModal() {
-    wizIndex = 0;
-    voteModal.classList.add('open');
-    renderWizard();
-  }
+  wizIndex = 0;
+  voteModal.classList.add('open');
+  renderWizard();
+  initTurnstile();
+}
 
   function closeVoteModal() {
     closeAllDropdowns();
@@ -2336,7 +2338,8 @@
     });
 
     const submitBtn = document.getElementById("wiz-submit-all");
-    const allDone = completedCount === contestWorks.length;
+    const allDone = completedCount === contestWorks.length && Boolean(cfToken);
+	
     submitBtn.disabled = !allDone;
     if (allDone) {
       submitBtn.classList.add("ready");
@@ -2412,14 +2415,52 @@ canvas.toDataURL()
 const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
 return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
 }
-async function getUserIP() {
-try {
-const res = await fetch("https://ipify.org");
-const data = await res.json();
-return data.ip;
-} catch (e) {
-return "blocked_or_offline";
+
+const TURNSTILE_SITE_KEY = "0x4AAAAAAHHQOjn6xCOVbTQ_";
+let cfToken = "";
+let cfWidgetId = null;
+
+function initTurnstile() {
+  if (!window.turnstile) return;
+  if (cfWidgetId !== null) {
+    window.turnstile.reset(cfWidgetId);
+    cfToken = "";
+    updateWizardProgress();
+    return;
+  }
+  cfWidgetId = window.turnstile.render("#cf-turnstile-box", {
+    sitekey: TURNSTILE_SITE_KEY,
+    theme: "dark",
+    language: currentLang,
+    callback: function(token) {
+      cfToken = token;
+      updateWizardProgress();
+    },
+    "expired-callback": function() {
+      cfToken = "";
+      updateWizardProgress();
+    },
+    "error-callback": function() {
+      cfToken = "";
+      updateWizardProgress();
+    }
+  });
 }
+
+async function getUserIP() {
+  const services = [
+    "https://api.ipify.org?format=json",
+    "https://db-ip.com"
+  ];
+  for (const url of services) {
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      const ip = data.ip || data.ipAddress;
+      if (ip) return ip;
+    } catch (e) {}
+  }
+  return "blocked_or_offline";
 }
 document.getElementById("wiz-submit-all").onclick = async () => {
 const btn = document.getElementById("wiz-submit-all");
@@ -2437,19 +2478,22 @@ c3: wizState[idx].c3.val,
 c4: wizState[idx].c4.val
 }));
 try {
-await fetch(CONTEST_CONFIG.voteScriptUrl, {
-method: "POST",
-mode: "no-cors",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ ip, fp, votes: votesPayload })
-});
-status.style.color = "#8bc34a";
-status.textContent = wt.success;
+  await fetch(CONTEST_CONFIG.voteScriptUrl, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ip, fp, cfToken, votes: votesPayload })
+  });
+  cfToken = "";
+  status.style.color = "#8bc34a";
+  status.textContent = wt.success;
 } catch (e) {
-status.style.color = "#e57373";
-status.textContent = wt.error;
-btn.disabled = false;
-}};
+  status.style.color = "#e57373";
+  status.textContent = wt.error;
+  if (window.turnstile && cfWidgetId !== null) window.turnstile.reset(cfWidgetId);
+  btn.disabled = false;
+}
+};
 </script>
 </body>
 </html>

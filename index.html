@@ -1662,6 +1662,7 @@
   }
 
   function setLanguage(lang) {
+    lockStageClicks(400);
     if (!SUPPORTED_LANGS.includes(lang)) lang = 'en';
     currentLang = lang;
     document.documentElement.lang = lang;
@@ -2029,20 +2030,31 @@
   nextBtn.onclick = () => showSlide(currentIndex + 1);
   fsBtn.onclick = toggleFullscreen;
 
-    ["click", "touchstart", "touchend", "pointerdown", "pointerup"].forEach(evt => {
-    bottomBar.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
-    topLangSwitch.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+   ["click", "touchstart", "touchend", "pointerdown", "pointerup"].forEach(evt => {
+    bottomBar.addEventListener(evt, (e) => {
+      e.stopPropagation();
+      lockStageClicks(400);
+    }, { passive: true });
+    topLangSwitch.addEventListener(evt, (e) => {
+      e.stopPropagation();
+      lockStageClicks(400);
+    }, { passive: true });
   });
 
   document.getElementById('stage').onclick = (e) => {
+    if (Date.now() < uiClickLockUntil) return;
     if (voteModal.classList.contains('open') || zoomOverlay.style.display === 'flex') return;
-    if (e.target.closest('#bottom-bar, #top-lang-switch, #start-fs-btn, .nav-btn, .lang-dropdown')) return;
+    if (e.target.closest('#bottom-bar, #top-lang-switch, #start-fs-btn, .nav-btn, .lang-dropdown, .lang-menu')) return;
     if (e.clientX > window.innerWidth * 0.3) showSlide(currentIndex + 1);
     else showSlide(currentIndex - 1);
   };
 
   let wheelLock = false;
-
+  let uiClickLockUntil = 0;
+  function lockStageClicks(ms = 350) {
+    uiClickLockUntil = Date.now() + ms;
+  }
+  
   document.addEventListener('keydown', (e) => {
     const isZoomOpen = zoomOverlay.style.display === 'flex';
     if (isZoomOpen) {
@@ -2511,9 +2523,9 @@ return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2
 
   async function getUserIP() {
     const services = [
-      "https://ipify.org",
-      "https://db-ip.com"
-    ];
+    "https://api.ipify.org?format=json",
+    "https://api.db-ip.com"
+  ];
     for (const url of services) {
       try {
         const res = await fetch(url);

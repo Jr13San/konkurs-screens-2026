@@ -575,16 +575,18 @@
     inset: 0;
     z-index: 60;
     background: rgba(0, 0, 0, 0.88);
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     padding: 16px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   #vote-modal.open { display: flex; }
   .wizard-box {
     position: relative;
     width: 100%;
     max-width: 540px;
+    margin: auto 0;
     background: #161513;
     border: 1px solid #3d311e;
     border-radius: 12px;
@@ -1062,7 +1064,7 @@
     </div>
 
     <div id="wiz-sliders-container"></div>
-	<div id="cf-turnstile-box" style="margin-top: 14px; display: flex; justify-content: center; min-height: 65px;"></div>
+	<div id="cf-turnstile-box" style="margin-top: 24px; margin-bottom: 16px; padding-top: 16px; border-top: 1px solid #2e271d; display: flex; justify-content: center; min-height: 65px;"></div>
 
     <button class="wiz-submit-btn" id="wiz-submit-all" type="button" disabled></button>
     <div class="wiz-status-msg" id="wiz-status-msg"></div>
@@ -1088,8 +1090,17 @@
   const CONTEST_CONFIG = {
     year: "2026",
     ribbonColor: "#d97706",
+    ribbonTextColor: "#ffffff",
     coverImage: "01.jpg",
-    voteScriptUrl: "https://script.google.com/macros/s/AKfycbyuL8PJyMp_e49pMzlm0KqlfEzGCt-CVXpXCsTGVKBEhZDCnaMgLBVb5PQdheo_5998zQ/exec",
+    maxScore: 10,
+    turnstileSiteKey: "0x4AAAAAAHHQOjn6xCOVbTQ_",
+    voteScriptUrl: "https://google.com",
+    contestTitle: {
+      ru: "Конкурс скриншотов «Старое и новое»",
+      en: "Screenshot Contest «Old and New»",
+      pl: "Konkurs zrzutów ekranu «Stare i nowe»",
+      de: "Screenshot-Wettbewerb «Alt und Neu»"
+    },
     author: {
       ru: "Арт: Дарья Плотникова",
       en: "Art: Darya Plotnikova",
@@ -1099,10 +1110,18 @@
   };
 
   const SUPPORTED_LANGS = ["ru", "en", "pl", "de"];
+  const MAX_SCORE = Number(CONTEST_CONFIG.maxScore) || 10;
+
+  function getContestTitle(lang) {
+    const ct = CONTEST_CONFIG.contestTitle;
+    if (!ct) return "Конкурс скриншотов «Старое и новое»";
+    if (typeof ct === "string") return ct;
+    return ct[lang] || ct.ru || ct.en || "";
+  }
 
   const uiDict = {
     ru: {
-      pageTitle: `Конкурс скриншотов «Старое и новое» (${CONTEST_CONFIG.year} г.)`,
+      pageTitle: `${getContestTitle('ru')} (${CONTEST_CONFIG.year} г.)`,
       loading: "Загрузка галереи...",
       loadingSlide: "Загрузка слайда...",
       bgLoading: "Загрузка галереи",
@@ -1118,7 +1137,7 @@
       prevTitle: "Назад (←)",
       nextTitle: "Вперёд (→)",
       revealHint: "Кликните или нажмите Пробел, чтобы открыть скриншот →",
-      introTitle: "Конкурс скриншотов «Старое и новое»",
+      introTitle: getContestTitle('ru'),
       introP1Html: 'Для лучшего погружения нажмите <span class="hl-cream">«Смотреть презентацию во весь экран»</span> внизу — или просто кликните по экрану, чтобы перейти к работам участников.',
       introP2: "Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.",
       introCtrlTitle: "Управление в режиме просмотра:",
@@ -1131,7 +1150,7 @@
       openVoteBtn: "★ Оценить работы участников (без регистрации)"
     },
     en: {
-      pageTitle: `Screenshot Contest «Old and New» (${CONTEST_CONFIG.year})`,
+      pageTitle: `${getContestTitle('en')} (${CONTEST_CONFIG.year} г.)`,
       loading: "Loading gallery...",
       loadingSlide: "Loading slide...",
       bgLoading: "Loading gallery",
@@ -1147,7 +1166,7 @@
       prevTitle: "Previous (←)",
       nextTitle: "Next (→)",
       revealHint: "Click or press Space to reveal the screenshot →",
-      introTitle: "Screenshot Contest «Old and New»",
+      introTitle: getContestTitle('en'),
       introP1Html: 'For the best experience, click <span class="hl-cream">«Watch presentation in fullscreen»</span> below — or simply click anywhere on the screen to go to the entries.',
       introP2: "Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.",
       introCtrlTitle: "Viewer Controls:",
@@ -1160,7 +1179,7 @@
       openVoteBtn: "★ Rate the Entries (No Registration)"
     },
     pl: {
-      pageTitle: `Konkurs zrzutów ekranu «Stare i nowe» (${CONTEST_CONFIG.year})`,
+      pageTitle: `${getContestTitle('pl')} (${CONTEST_CONFIG.year} г.)`,
       loading: "Ładowanie galerii...",
       loadingSlide: "Ładowanie slajdu...",
       bgLoading: "Ładowanie galerii",
@@ -1176,7 +1195,7 @@
       prevTitle: "Wstecz (←)",
       nextTitle: "Dalej (→)",
       revealHint: "Kliknij lub naciśnij Spację, aby odsłonić zrzut ekranu →",
-      introTitle: "Konkurs zrzutów ekranu «Stare i nowe»",
+      introTitle: getContestTitle('pl'),
       introP1Html: 'Dla najlepszych wrażeń kliknij <span class="hl-cream">«Oglądaj prezentację na pełnym ekranie»</span> na dole — lub po prostu kliknij ekran, aby przejść do prac uczestników.',
       introP2: "Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.",
       introCtrlTitle: "Sterowanie w trybie przeglądania:",
@@ -1189,7 +1208,7 @@
       openVoteBtn: "★ Oceń prace uczestników (bez rejestracji)"
     },
     de: {
-      pageTitle: `Screenshot-Wettbewerb «Alt und Neu» (${CONTEST_CONFIG.year})`,
+      pageTitle: `${getContestTitle('de')} (${CONTEST_CONFIG.year} г.)`,
       loading: "Galerie wird geladen...",
       loadingSlide: "Folie wird geladen...",
       bgLoading: "Galerie wird geladen",
@@ -1205,7 +1224,7 @@
       prevTitle: "Zurück (←)",
       nextTitle: "Weiter (→)",
       revealHint: "Klicken oder Leertaste drücken, um den Screenshot anzuzeigen →",
-      introTitle: "Screenshot-Wettbewerb «Alt und Neu»",
+      introTitle: getContestTitle('de'),
       introP1Html: 'Für das beste Erlebnis klicke unten auf <span class="hl-cream">«Präsentation im Vollbild ansehen»</span> — oder klicke einfach auf den Bildschirm, um zu den Beiträgen zu gelangen.',
       introP2: "Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.",
       introCtrlTitle: "Steuerung im Ansichtsmodus:",
@@ -2010,11 +2029,18 @@
   nextBtn.onclick = () => showSlide(currentIndex + 1);
   fsBtn.onclick = toggleFullscreen;
 
+    ["click", "touchstart", "touchend", "pointerdown", "pointerup"].forEach(evt => {
+    bottomBar.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+    topLangSwitch.addEventListener(evt, (e) => e.stopPropagation(), { passive: true });
+  });
+
   document.getElementById('stage').onclick = (e) => {
-    if (voteModal.classList.contains('open')) return;
+    if (voteModal.classList.contains('open') || zoomOverlay.style.display === 'flex') return;
+    if (e.target.closest('#bottom-bar, #top-lang-switch, #start-fs-btn, .nav-btn, .lang-dropdown')) return;
     if (e.clientX > window.innerWidth * 0.3) showSlide(currentIndex + 1);
     else showSlide(currentIndex - 1);
   };
+
   let wheelLock = false;
 
   document.addEventListener('keydown', (e) => {
@@ -2071,12 +2097,14 @@
 
   let touchStartX = 0;
   document.addEventListener('touchstart', (e) => {
+	if (e.target.closest('#bottom-bar, #top-lang-switch, #start-fs-btn, .nav-btn, .lang-dropdown')) return;
     if (voteModal.classList.contains('open') || zoomOverlay.style.display === 'flex') return;
     touchStartX = e.changedTouches[0].screenX;
     resetIdle();
   }, { passive: true });
 
   document.addEventListener('touchend', (e) => {
+	if (e.target.closest('#bottom-bar, #top-lang-switch, #start-fs-btn, .nav-btn, .lang-dropdown')) return;
     if (voteModal.classList.contains('open') || zoomOverlay.style.display === 'flex') return;
     const diffX = touchStartX - e.changedTouches[0].screenX;
     if (Math.abs(diffX) > 45) {
@@ -2131,7 +2159,7 @@
     }
   });
 
-  const wizDict = {
+    const wizDict = {
     ru: {
       sub: "Нажмите на картинку для увеличения • Оцените все 4 критерия",
       prevTitle: "Предыдущая работа",
@@ -2140,7 +2168,9 @@
       submitReady: (d, t) => `Отправить все голоса (${d} из ${t}) ✓`,
       sending: "Отправка оценок...",
       success: "Готово! Все ваши оценки успешно учтены.",
-      error: "Ошибка отправки. Попробуйте ещё раз."
+      error: "Ошибка отправки. Попробуйте ещё раз.",
+      alreadyVoted: "Вы уже проголосовали ✓",
+      waitCaptcha: "Подтвердите проверку безопасности выше ↑"
     },
     en: {
       sub: "Click thumbnail to zoom • Rate all 4 criteria",
@@ -2150,7 +2180,9 @@
       submitReady: (d, t) => `Submit all votes (${d} of ${t}) ✓`,
       sending: "Submitting your votes...",
       success: "Done! All your ratings have been recorded.",
-      error: "Error sending votes. Try again."
+      error: "Error sending votes. Try again.",
+      alreadyVoted: "You have already voted ✓",
+      waitCaptcha: "Complete the security check above ↑"
     },
     pl: {
       sub: "Kliknij miniaturę, aby powiększyć • Oceń wszystkie 4 kryteria",
@@ -2160,7 +2192,9 @@
       submitReady: (d, t) => `Wyślij wszystkie głosy (${d} z ${t}) ✓`,
       sending: "Wysyłanie ocen...",
       success: "Gotowe! Wszystkie Twoje oceny zostały zapisane.",
-      error: "Błąd wysyłania. Spróbuj ponownie."
+      error: "Błąd wysyłania. Spróbuj ponownie.",
+      alreadyVoted: "Już zagłosowałeś ✓",
+      waitCaptcha: "Potwierdź kontrolę bezpieczeństwa powyżej ↑"
     },
     de: {
       sub: "Vorschaubild zum Vergrößern anklicken • Bewerte alle 4 Kriterien",
@@ -2170,7 +2204,9 @@
       submitReady: (d, t) => `Alle Stimmen absenden (${d} von ${t}) ✓`,
       sending: "Bewertungen werden gesendet...",
       success: "Fertig! Alle deine Bewertungen wurden gespeichert.",
-      error: "Sendefehler. Bitte versuche es erneut."
+      error: "Sendefehler. Bitte versuche es erneut.",
+      alreadyVoted: "Du hast bereits abgestimmt ✓",
+      waitCaptcha: "Bestätige die Sicherheitsprüfung oben ↑"
     }
   };
 
@@ -2195,11 +2231,11 @@
   }
 
   function openVoteModal() {
-  wizIndex = 0;
-  voteModal.classList.add('open');
-  renderWizard();
-  initTurnstile();
-}
+    wizIndex = 0;
+    voteModal.classList.add('open');
+    renderWizard();
+    initTurnstile();
+  }
 
   function closeVoteModal() {
     closeAllDropdowns();
@@ -2209,7 +2245,8 @@
   voteModal.addEventListener('click', closeVoteModal);
   document.getElementById('wiz-close-btn').onclick = closeVoteModal;
 
-  function renderWizard() {
+
+    function renderWizard() {
     if (!contestWorks.length) return;
     const work = contestWorks[wizIndex];
     const workState = wizState[wizIndex];
@@ -2228,7 +2265,7 @@
     });
 
     document.getElementById("wiz-work-thumb").src = work.img;
-    document.getElementById("wiz-work-title").textContent = cap.title  ? `${cap.badge} — «${cap.title}»`  : cap.badge;
+    document.getElementById("wiz-work-title").textContent = cap.title ? `${cap.badge} — «${cap.title}»` : cap.badge;
     document.getElementById("wiz-work-sub").textContent = wt.sub;
 
     const prevW = document.getElementById("wiz-prev-btn");
@@ -2240,6 +2277,7 @@
 
     const container = document.getElementById("wiz-sliders-container");
     container.innerHTML = "";
+    const stepsSpan = Math.max(1, MAX_SCORE - 1);
 
     criteriaList.forEach(crit => {
       const item = workState[crit.key];
@@ -2254,7 +2292,7 @@
 
       const valSpan = document.createElement("span");
       valSpan.className = "val-badge" + (item.touched ? " touched" : "");
-      valSpan.textContent = item.touched ? `${item.val} / 10` : "— / 10";
+      valSpan.textContent = item.touched ? `${item.val} / ${MAX_SCORE}` : `— / ${MAX_SCORE}`;
 
       labelDiv.appendChild(nameSpan);
       labelDiv.appendChild(valSpan);
@@ -2267,14 +2305,14 @@
 
       const fill = document.createElement("div");
       fill.className = "slider-fill";
-      const pct = ((item.val - 1) / 9) * 100;
+      const pct = ((item.val - 1) / stepsSpan) * 100;
       fill.style.width = item.touched ? `${pct}%` : "0%";
       track.appendChild(fill);
 
       const dotsWrap = document.createElement("div");
       dotsWrap.className = "slider-dots";
       const dotElems = [];
-      for (let i = 1; i <= 10; i++) {
+      for (let i = 1; i <= MAX_SCORE; i++) {
         const d = document.createElement("span");
         if (item.touched && i <= item.val) d.classList.add("passed");
         dotsWrap.appendChild(d);
@@ -2285,7 +2323,7 @@
       input.type = "range";
       input.className = "gothic-range";
       input.min = "1";
-      input.max = "10";
+      input.max = String(MAX_SCORE);
       input.value = item.val;
 
       const activateSlider = (e) => {
@@ -2293,11 +2331,11 @@
         item.val = val;
         item.touched = true;
 
-        valSpan.textContent = `${val} / 10`;
+        valSpan.textContent = `${val} / ${MAX_SCORE}`;
         valSpan.classList.add("touched");
         wrap.classList.add("touched");
 
-        const currentPct = ((val - 1) / 9) * 100;
+        const currentPct = ((val - 1) / stepsSpan) * 100;
         fill.style.width = `${currentPct}%`;
 
         dotElems.forEach((d, idx) => {
@@ -2338,6 +2376,13 @@
     });
 
     const submitBtn = document.getElementById("wiz-submit-all");
+    if (hasVoted) {
+      submitBtn.disabled = true;
+      submitBtn.classList.remove("ready");
+      submitBtn.textContent = wt.alreadyVoted;
+      return;
+    }
+
     const worksRated = completedCount === contestWorks.length;
     const allDone = worksRated && Boolean(cfToken);
 
@@ -2347,12 +2392,13 @@
       submitBtn.textContent = wt.submitReady(completedCount, contestWorks.length);
     } else if (worksRated && !cfToken) {
       submitBtn.classList.remove("ready");
-      submitBtn.textContent = "Подтвердите проверку безопасности выше ↑";
+      submitBtn.textContent = wt.waitCaptcha;
     } else {
       submitBtn.classList.remove("ready");
       submitBtn.textContent = wt.rateHint(completedCount, contestWorks.length);
     }
   }
+
 
   document.getElementById("wiz-prev-btn").onclick = () => { if (wizIndex > 0) { wizIndex--; renderWizard(); } };
   document.getElementById("wiz-next-btn").onclick = () => { if (wizIndex < contestWorks.length - 1) { wizIndex++; renderWizard(); } };
@@ -2420,87 +2466,101 @@ const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encod
 return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
 }
 
-const TURNSTILE_SITE_KEY = "0x4AAAAAAHHQOjn6xCOVbTQ_";
-let cfToken = "";
-let cfWidgetId = null;
+  const TURNSTILE_SITE_KEY = CONTEST_CONFIG.turnstileSiteKey || "0x4AAAAAAHHQOjn6xCOVbTQ_";
+  let cfToken = "";
+  let cfWidgetId = null;
+  const VOTE_STORAGE_KEY = "gothic_contest_voted_" + CONTEST_CONFIG.year;
+  let hasVoted = localStorage.getItem(VOTE_STORAGE_KEY) === "1";
 
-function initTurnstile() {
-  if (!window.turnstile) {
-    setTimeout(initTurnstile, 250);
-    return;
-  }
-  if (cfWidgetId !== null) {
-    window.turnstile.reset(cfWidgetId);
-    cfToken = "";
-    updateWizardProgress();
-    return;
-  }
-  cfWidgetId = window.turnstile.render("#cf-turnstile-box", {
-    sitekey: TURNSTILE_SITE_KEY,
-    theme: "dark",
-    language: currentLang,
-    callback: function(token) {
-      cfToken = token;
-      updateWizardProgress();
-    },
-    "expired-callback": function() {
-      cfToken = "";
-      updateWizardProgress();
-    },
-    "error-callback": function() {
-      cfToken = "";
-      updateWizardProgress();
+  function initTurnstile() {
+    const box = document.getElementById("cf-turnstile-box");
+    if (hasVoted) {
+      if (box) box.style.display = "none";
+      return;
     }
-  });
-}
+    if (box) box.style.display = "flex";
 
-async function getUserIP() {
-  const services = [
-    "https://api.ipify.org?format=json",
-    "https://db-ip.com"
-  ];
-  for (const url of services) {
-    try {
-      const res = await fetch(url);
-      const data = await res.json();
-      const ip = data.ip || data.ipAddress;
-      if (ip) return ip;
-    } catch (e) {}
+    if (!window.turnstile) {
+      setTimeout(initTurnstile, 250);
+      return;
+    }
+    if (cfWidgetId !== null) {
+      window.turnstile.reset(cfWidgetId);
+      cfToken = "";
+      updateWizardProgress();
+      return;
+    }
+    cfWidgetId = window.turnstile.render("#cf-turnstile-box", {
+      sitekey: TURNSTILE_SITE_KEY,
+      theme: "dark",
+      language: currentLang,
+      callback: function(token) {
+        cfToken = token;
+        updateWizardProgress();
+      },
+      "expired-callback": function() {
+        cfToken = "";
+        updateWizardProgress();
+      },
+      "error-callback": function() {
+        cfToken = "";
+        updateWizardProgress();
+      }
+    });
   }
-  return "blocked_or_offline";
-}
-document.getElementById("wiz-submit-all").onclick = async () => {
-const btn = document.getElementById("wiz-submit-all");
-const status = document.getElementById("wiz-status-msg");
-const wt = wizDict[currentLang] || wizDict.en;
-btn.disabled = true;
-status.style.color = "#d4a359";
-status.textContent = wt.sending;
-const [ip, fp] = await Promise.all([getUserIP(), getBrowserFingerprint()]);
-const votesPayload = contestWorks.map((w, idx) => ({
-workId: w.id,
-c1: wizState[idx].c1.val,
-c2: wizState[idx].c2.val,
-c3: wizState[idx].c3.val,
-c4: wizState[idx].c4.val
-}));
-try {
-  await fetch(CONTEST_CONFIG.voteScriptUrl, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ip, fp, cfToken, votes: votesPayload })
-  });
-  cfToken = "";
-  status.style.color = "#8bc34a";
-  status.textContent = wt.success;
-} catch (e) {
-  status.style.color = "#e57373";
-  status.textContent = wt.error;
-  if (window.turnstile && cfWidgetId !== null) window.turnstile.reset(cfWidgetId);
-  btn.disabled = false;
-}
-};
+
+  async function getUserIP() {
+    const services = [
+      "https://ipify.org",
+      "https://db-ip.com"
+    ];
+    for (const url of services) {
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const ip = data.ip || data.ipAddress;
+        if (ip) return ip;
+      } catch (e) {}
+    }
+    return "blocked_or_offline";
+  }
+
+  document.getElementById("wiz-submit-all").onclick = async () => {
+    const btn = document.getElementById("wiz-submit-all");
+    const status = document.getElementById("wiz-status-msg");
+    const wt = wizDict[currentLang] || wizDict.en;
+    btn.disabled = true;
+    status.style.color = "#d4a359";
+    status.textContent = wt.sending;
+
+    const [ip, fp] = await Promise.all([getUserIP(), getBrowserFingerprint()]);
+    const votesPayload = contestWorks.map((w, idx) => ({
+      workId: w.id,
+      scores: criteriaList.map(c => wizState[idx][c.key].val)
+    }));
+
+    try {
+      await fetch(CONTEST_CONFIG.voteScriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ip, fp, cfToken, votes: votesPayload })
+      });
+      cfToken = "";
+      hasVoted = true;
+      localStorage.setItem(VOTE_STORAGE_KEY, "1");
+      const box = document.getElementById("cf-turnstile-box");
+      if (box) box.style.display = "none";
+      updateWizardProgress();
+      status.style.color = "#8bc34a";
+      status.textContent = wt.success;
+    } catch (e) {
+      status.style.color = "#e57373";
+      status.textContent = wt.error;
+      if (window.turnstile && cfWidgetId !== null) window.turnstile.reset(cfWidgetId);
+      btn.disabled = false;
+    }
+  };
 </script>
 </body>
 </html>

@@ -1449,6 +1449,11 @@
   let transitionTimer = null;
   let captionTimer = null;
   let introUiTimer = null;
+  
+  let uiClickLockUntil = 0;
+  function lockStageClicks(ms = 350) {
+    uiClickLockUntil = Date.now() + ms;
+  }
 
   const imageCache = {};
   const blurredCache = {};
@@ -2050,10 +2055,7 @@
   };
 
   let wheelLock = false;
-  let uiClickLockUntil = 0;
-  function lockStageClicks(ms = 350) {
-    uiClickLockUntil = Date.now() + ms;
-  }
+  
   
   document.addEventListener('keydown', (e) => {
     const isZoomOpen = zoomOverlay.style.display === 'flex';

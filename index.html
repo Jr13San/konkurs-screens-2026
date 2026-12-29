@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <title>Конкурс скриншотов «Старое и новое»</title>
-<script src="https://cloudflare.com" async defer></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <!-- Карточка-превью для Telegram, ВК, Discord -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Конкурс скриншотов «Старое и новое»">
@@ -2338,12 +2338,16 @@
     });
 
     const submitBtn = document.getElementById("wiz-submit-all");
-    const allDone = completedCount === contestWorks.length && Boolean(cfToken);
-	
+    const worksRated = completedCount === contestWorks.length;
+    const allDone = worksRated && Boolean(cfToken);
+
     submitBtn.disabled = !allDone;
     if (allDone) {
       submitBtn.classList.add("ready");
       submitBtn.textContent = wt.submitReady(completedCount, contestWorks.length);
+    } else if (worksRated && !cfToken) {
+      submitBtn.classList.remove("ready");
+      submitBtn.textContent = "Подтвердите проверку безопасности выше ↑";
     } else {
       submitBtn.classList.remove("ready");
       submitBtn.textContent = wt.rateHint(completedCount, contestWorks.length);
@@ -2421,7 +2425,10 @@ let cfToken = "";
 let cfWidgetId = null;
 
 function initTurnstile() {
-  if (!window.turnstile) return;
+  if (!window.turnstile) {
+    setTimeout(initTurnstile, 250);
+    return;
+  }
   if (cfWidgetId !== null) {
     window.turnstile.reset(cfWidgetId);
     cfToken = "";

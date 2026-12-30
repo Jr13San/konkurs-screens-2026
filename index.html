@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="light dark">
 <title>Конкурс скриншотов «Старое и новое»</title>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <!-- Карточка-превью для Telegram, ВК, Discord -->
@@ -942,6 +943,11 @@
 </div>
 
 <div id="slide-spinner">Загрузка слайда...</div>
+
+<div id="dark-theme-toast">
+  <button id="dark-theme-toast-close" type="button" aria-label="Close">✕</button>
+  <span id="dark-theme-toast-text"></span>
+</div>
 
 <!-- Переключатель 4 языков на стартовом слайде -->
 <div id="top-lang-switch">
@@ -2691,6 +2697,7 @@ async function getBrowserFingerprint() {
   
 
 // Предупреждение о тёмной теме на мобильных устройствах
+// Предупреждение о тёмной теме и принудительном затемнении на мобильных устройствах
 (function initDarkThemeHint() {
   const toast = document.getElementById('dark-theme-toast');
   const toastText = document.getElementById('dark-theme-toast-text');
@@ -2698,8 +2705,8 @@ async function getBrowserFingerprint() {
   if (!toast || !toastText) return;
 
   const hints = {
-    ru: "💡 Совет: если цвета и кнопки выглядят слишком тёмными, переключите тему браузера на светлую.",
-    en: "💡 Tip: if colors and buttons look overly darkened, switch your browser theme to light mode.",
+    ru: "💡 Совет: если цвета и кнопки выглядят слишком тёмными, переключите тему браузера на светлую или отключите автозатемнение сайтов.",
+    en: "💡 Tip: if colors and buttons look overly darkened, switch your browser theme to light mode or disable auto-darkening.",
     pl: "💡 Wskazówka: jeśli kolory i przyciski są zbyt ciemne, przełącz motyw przeglądarki na jasny.",
     de: "💡 Tipp: Falls Farben und Buttons zu stark abgedunkelt wirken, wechsle zum hellen Browser-Design."
   };
@@ -2708,19 +2715,29 @@ async function getBrowserFingerprint() {
   const isMobile = /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
   const darkQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
+  // Детектор принудительного затемнения (Force Dark в Samsung Internet / MIUI / Chrome)
+  function isForceDarkActive() {
+    try {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;background-color:rgb(255,255,255);';
+      document.body.appendChild(probe);
+      const computedBg = window.getComputedStyle(probe).backgroundColor;
+      probe.remove();
+
+      const rgb = computedBg.match(/\d+/g);
+      if (rgb && rgb.length >= 3) {
+        // Если заданный белый (255, 255, 255) браузер перекрасил в тёмный
+        const brightness = (Number(rgb[0]) * 299 + Number(rgb[1]) * 587 + Number(rgb[2]) * 114) / 1000;
+        return brightness < 200;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function updateToast() {
-    const isDark = darkQuery && darkQuery.matches;
-    
-    // Временная диагностика в консоли и на экране:
-    const debugInfo = `Mobile: ${isMobile} | Dark: ${Boolean(isDark)} | Slide: ${currentIndex}`;
-    let dbgEl = document.getElementById('dbg-theme-bar');
-    if (!dbgEl) {
-      dbgEl = document.createElement('div');
-      dbgEl.id = 'dbg-theme-bar';
-      dbgEl.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;background:red;color:#fff;padding:6px 10px;font-size:12px;border-radius:6px;';
-      document.body.appendChild(dbgEl);
-    }
-    dbgEl.textContent = debugInfo;
+    const isSystemDark = Boolean(darkQuery && darkQuery.matches);
+    const isForcedDark = isForceDarkActive();
+    const isDark = isSystemDark || isForcedDark;
 
     if (dismissed || !isMobile || !isDark || currentIndex > 0) {
       toast.classList.remove('visible');
@@ -2752,9 +2769,8 @@ async function getBrowserFingerprint() {
     updateToast();
   };
 
-  // Запускаем сразу (даже если currentIndex ещё -1) и перепроверяем через секунду
   updateToast();
-  setTimeout(updateToast, 800);
+  setTimeout(updateToast, 500);
 })();
 
 </script>

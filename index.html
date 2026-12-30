@@ -2758,9 +2758,12 @@ async function getBrowserFingerprint() {
 })();
 
 </script>
-<div id="dark-theme-toast">
-  <button id="dark-theme-toast-close" type="button" title="Закрыть">✕</button>
-  <span id="dark-theme-toast-text"></span>
-</div>
+<button type="button" onclick="
+  const m = /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
+  const d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  alert('Mobile: ' + m + '\nDark: ' + d + '\nUA: ' + navigator.userAgent);
+" style="position:fixed;bottom:12px;left:12px;z-index:99999;padding:10px 14px;background:red;color:#fff;border:2px solid #fff;border-radius:8px;font-size:14px;font-weight:bold;">
+  ТЕСТ ТЕМЫ
+</button>
 </body>
 </html>

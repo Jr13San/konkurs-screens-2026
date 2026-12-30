@@ -2689,7 +2689,8 @@ async function getBrowserFingerprint() {
     }
   };
   
-  // Предупреждение о тёмной теме на мобильных устройствах
+
+// Предупреждение о тёмной теме на мобильных устройствах
 (function initDarkThemeHint() {
   const toast = document.getElementById('dark-theme-toast');
   const toastText = document.getElementById('dark-theme-toast-text');
@@ -2704,11 +2705,12 @@ async function getBrowserFingerprint() {
   };
 
   let dismissed = false;
-  const isMobile = /Android|iPhone|iPad|iPod|SamsungBrowser/i.test(navigator.userAgent);
+  const isMobile = /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
   const darkQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
 
   function updateToast() {
-    if (dismissed || !isMobile || !darkQuery || !darkQuery.matches || currentIndex !== 0) {
+    const isDark = darkQuery && darkQuery.matches;
+    if (dismissed || !isMobile || !isDark || currentIndex > 0) {
       toast.classList.remove('visible');
       return;
     }
@@ -2726,7 +2728,6 @@ async function getBrowserFingerprint() {
     darkQuery.addEventListener('change', updateToast);
   }
 
-  // Обновляем при смене слайда или языка
   const origShowSlide = showSlide;
   showSlide = function(index, instant) {
     origShowSlide(index, instant);
@@ -2739,7 +2740,9 @@ async function getBrowserFingerprint() {
     updateToast();
   };
 
+  // Запускаем сразу (даже если currentIndex ещё -1) и перепроверяем через секунду
   updateToast();
+  setTimeout(updateToast, 800);
 })();
 
 </script>

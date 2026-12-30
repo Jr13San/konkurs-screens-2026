@@ -133,9 +133,10 @@
     top: 9.2%;
     width: 91%;
     padding: 26px 96px 26px 32px;
-    background: rgba(10, 10, 12, 0.72);
+    background: rgba(10, 10, 12, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 0 14px 14px 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     text-align: left;
   }
   
@@ -222,9 +223,10 @@
     width: auto;
     max-width: 68%;
     padding: 20px 28px;
-    background: rgba(10, 10, 12, 0.72);
+    background: rgba(10, 10, 12, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 14px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     text-align: left;
   }
   .intro-ctrl-title {
@@ -259,15 +261,14 @@
   #top-lang-switch {
     position: absolute;
     left: 4.5%;
-    bottom: calc(100% - 9.2%);
+    bottom: calc(100% - 9.2% - 1px); /* Сдвигаем на 1px вниз, чтобы перекрыть верхнюю рамку плашки и убрать шов */
     z-index: 3;
     pointer-events: auto;
-    background: rgba(10, 10, 12, 0.72);
-    backdrop-filter: blur(8px);
+    background: rgba(10, 10, 12, 0.85);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-bottom: none;
     border-radius: 10px 10px 0 0;
-    padding: 5px 6px 4px;
+    padding: 5px 6px 5px;
     display: flex;
     gap: 6px;
     transition: opacity 0.3s ease;

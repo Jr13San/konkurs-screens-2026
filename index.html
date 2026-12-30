@@ -1170,15 +1170,23 @@
       prevTitle: "Назад (←)",
       nextTitle: "Вперёд (→)",
       revealHint: "Кликните или нажмите Пробел, чтобы открыть скриншот →",
+	  revealHintMobile: "Нажмите на экран или смахните влево, чтобы открыть скриншот →",
       introTitle: getContestTitle('ru'),
       introP1Html: 'Для лучшего погружения нажмите <span class="hl-cream">«Смотреть презентацию во весь экран»</span> внизу — или просто кликните по экрану, чтобы перейти к работам участников.',
-      introP2Html: 'Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.<span class="intro-note">💡 Если на смартфоне изображение кажется затемнённым, переключите тему браузера на светлую.</span>',
+      introP1HtmlMobile: 'Для лучшего погружения нажмите <span class="hl-cream">«Смотреть презентацию во весь экран»</span> внизу — или просто коснитесь экрана, чтобы перейти к работам участников.',
+	  introP2Html: 'Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.<span class="intro-note">💡 Если на смартфоне изображение кажется затемнённым, переключите тему браузера на светлую.</span>',
       introCtrlTitle: "Управление в режиме просмотра:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Вперёд:</span> Пробел, клик мышью или стрелка →',
         '<span class="intro-ctrl-key">Назад:</span> стрелка ← (или прокрутка колёсиком)',
         '<span class="intro-ctrl-key">Язык / Language:</span> переключатель RU | EN | PL | DE в углу или на нижней панели',
         '<span class="intro-ctrl-key">Выход:</span> Esc'
+      ],
+	  introCtrlItemsHtmlMobile: [
+        '<span class="intro-ctrl-key">Вперёд:</span> свайп влево или нажатие на правую часть экрана',
+        '<span class="intro-ctrl-key">Назад:</span> свайп вправо или нажатие на левую часть экрана',
+        '<span class="intro-ctrl-key">Язык / Language:</span> переключатель RU | EN | PL | DE в углу или на нижней панели',
+        '<span class="intro-ctrl-key">Выход из полного экрана:</span> системный жест «Назад»'
       ],
       openVoteBtn: "★ Оценить работы участников (без регистрации)"
     },
@@ -1199,15 +1207,23 @@
       prevTitle: "Previous (←)",
       nextTitle: "Next (→)",
       revealHint: "Click or press Space to reveal the screenshot →",
+	  revealHintMobile: "Tap the screen or swipe left to reveal the screenshot →",
       introTitle: getContestTitle('en'),
       introP1Html: 'For the best experience, click <span class="hl-cream">«Watch presentation in fullscreen»</span> below — or simply click anywhere on the screen to go to the entries.',
-      introP2Html: 'Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.<span class="intro-note">💡 Tip: if the screen looks overly darkened on mobile, switch your browser theme to light mode.</span>',
+      introP1HtmlMobile: 'For the best experience, tap <span class="hl-cream">«Watch presentation in fullscreen»</span> below — or simply tap anywhere on the screen to go to the entries.',
+	  introP2Html: 'Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.<span class="intro-note">💡 Tip: if the screen looks overly darkened on mobile, switch your browser theme to light mode.</span>',
       introCtrlTitle: "Viewer Controls:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Next:</span> Spacebar, mouse click, or → arrow',
         '<span class="intro-ctrl-key">Previous:</span> ← arrow (or mouse wheel)',
         '<span class="intro-ctrl-key">Language:</span> RU | EN | PL | DE switch in the corner or bottom bar',
         '<span class="intro-ctrl-key">Exit:</span> Esc'
+      ],
+	  introCtrlItemsHtmlMobile: [
+        '<span class="intro-ctrl-key">Next:</span> swipe left or tap the right side of the screen',
+        '<span class="intro-ctrl-key">Previous:</span> swipe right or tap the left side of the screen',
+        '<span class="intro-ctrl-key">Language:</span> RU | EN | PL | DE switch in the corner or bottom bar',
+        '<span class="intro-ctrl-key">Exit fullscreen:</span> system Back gesture'
       ],
       openVoteBtn: "★ Rate the Entries (No Registration)"
     },
@@ -1228,15 +1244,23 @@
       prevTitle: "Wstecz (←)",
       nextTitle: "Dalej (→)",
       revealHint: "Kliknij lub naciśnij Spację, aby odsłonić zrzut ekranu →",
+	  revealHintMobile: "Dotknij ekranu lub przesuń w lewo, aby odsłonić zrzut ekranu →",
       introTitle: getContestTitle('pl'),
       introP1Html: 'Dla najlepszych wrażeń kliknij <span class="hl-cream">«Oglądaj prezentację na pełnym ekranie»</span> na dole — lub po prostu kliknij ekran, aby przejść do prac uczestników.',
-      introP2Html: 'Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.<span class="intro-note">💡 Wskazówka: jeśli na telefonie obraz wydaje się zbyt ciemny, przełącz motyw przeglądarki na jasny.</span>',
+      introP1HtmlMobile: 'Dla najlepszych wrażeń dotknij <span class="hl-cream">«Oglądaj prezentację na pełnym ekranie»</span> na dole — lub po prostu dotknij ekranu, aby przejść do prac uczestników.',
+	  introP2Html: 'Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.<span class="intro-note">💡 Wskazówka: jeśli na telefonie obraz wydaje się zbyt ciemny, przełącz motyw przeglądarki na jasny.</span>',
       introCtrlTitle: "Sterowanie w trybie przeglądania:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Dalej:</span> Spacja, kliknięcie myszą lub strzałka →',
         '<span class="intro-ctrl-key">Wstecz:</span> strzałka ← (lub kółko myszy)',
         '<span class="intro-ctrl-key">Język:</span> przełącznik RU | EN | PL | DE w rogu lub na dolnym pasku',
         '<span class="intro-ctrl-key">Wyjście:</span> Esc'
+      ],
+	  introCtrlItemsHtmlMobile: [
+        '<span class="intro-ctrl-key">Dalej:</span> przesuń w lewo lub dotknij prawej strony ekranu',
+        '<span class="intro-ctrl-key">Wstecz:</span> przesuń w prawo lub dotknij lewej strony ekranu',
+        '<span class="intro-ctrl-key">Język:</span> przełącznik RU | EN | PL | DE w rogu lub na dolnym pasku',
+        '<span class="intro-ctrl-key">Wyjście z pełnego ekranu:</span> systemowy gest Wstecz'
       ],
       openVoteBtn: "★ Oceń prace uczestników (bez rejestracji)"
     },
@@ -1257,15 +1281,23 @@
       prevTitle: "Zurück (←)",
       nextTitle: "Weiter (→)",
       revealHint: "Klicken oder Leertaste drücken, um den Screenshot anzuzeigen →",
+	  revealHintMobile: "Tippe auf den Bildschirm oder wische nach links, um den Screenshot anzuzeigen →",
       introTitle: getContestTitle('de'),
       introP1Html: 'Für das beste Erlebnis klicke unten auf <span class="hl-cream">«Präsentation im Vollbild ansehen»</span> — oder klicke einfach auf den Bildschirm, um zu den Beiträgen zu gelangen.',
-      introP2Html: 'Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.<span class="intro-note">💡 Tipp: Falls das Bild auf dem Smartphone zu dunkel wirkt, wechsle zum hellen Browser-Design.</span>',
+      introP1HtmlMobile: 'Für das beste Erlebnis tippe unten auf <span class="hl-cream">«Präsentation im Vollbild ansehen»</span> — oder tippe einfach auf den Bildschirm, um zu den Beiträgen zu gelangen.',
+	  introP2Html: 'Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.<span class="intro-note">💡 Tipp: Falls das Bild auf dem Smartphone zu dunkel wirkt, wechsle zum hellen Browser-Design.</span>',
       introCtrlTitle: "Steuerung im Ansichtsmodus:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Weiter:</span> Leertaste, Mausklick oder Pfeil →',
         '<span class="intro-ctrl-key">Zurück:</span> Pfeil ← (oder Mausrad)',
         '<span class="intro-ctrl-key">Sprache:</span> RU | EN | PL | DE Schalter in der Ecke oder unten',
         '<span class="intro-ctrl-key">Beenden:</span> Esc'
+      ],
+	  introCtrlItemsHtmlMobile: [
+        '<span class="intro-ctrl-key">Weiter:</span> nach links wischen oder rechts auf den Bildschirm tippen',
+        '<span class="intro-ctrl-key">Zurück:</span> nach rechts wischen oder links auf den Bildschirm tippen',
+        '<span class="intro-ctrl-key">Sprache:</span> RU | EN | PL | DE Schalter in der Ecke oder unten',
+        '<span class="intro-ctrl-key">Vollbild beenden:</span> System-Zurück-Geste'
       ],
       openVoteBtn: "★ Beiträge bewerten (ohne Registrierung)"
     }
@@ -1421,6 +1453,7 @@
           discuss: "Поделиться впечатлениями и обсудить работы можно на площадках сообщества:",
           linksHtml: '<span class="final-platform">World of Players RU</span> &nbsp;•&nbsp; <span class="final-platform">World of Morgrad RU</span> &nbsp;•&nbsp; <span class="final-platform">RPG Russia</span> &nbsp;•&nbsp; <span class="final-platform">ВК (Орден Хранителей)</span>',
           footerHtml: 'Нажмите <b>Home</b> — вернуться к первому слайду &nbsp;|&nbsp; <b>Esc</b> — выйти из полного экрана'
+		  footerHtmlMobile: 'Нажмите на <b>домик</b> внизу — вернуться к первому слайду &nbsp;|&nbsp; Жест <b>«Назад»</b> — выйти из полного экрана'
         },
         en: {
           title: "Viewing completed!",
@@ -1429,6 +1462,7 @@
           discuss: "Share your impressions and discuss the entries in community threads:",
           linksHtml: '<span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span> &nbsp;•&nbsp; <span class="final-platform">World of Players</span>',
           footerHtml: 'Press <b>Home</b> — return to the first slide &nbsp;|&nbsp; <b>Esc</b> — exit fullscreen'
+		  footerHtmlMobile: 'Tap the <b>Home icon</b> below — return to the first slide &nbsp;|&nbsp; <b>Back gesture</b> — exit fullscreen'
         },
         pl: {
           title: "Oglądanie zakończone!",
@@ -1437,6 +1471,7 @@
           discuss: "Podziel się wrażeniami i podyskutuj o pracach na forach społeczności:",
           linksHtml: '<span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span> &nbsp;•&nbsp; <span class="final-platform">Bractwo Spolszczenia / Modding</span>',
           footerHtml: 'Naciśnij <b>Home</b> — powrót do pierwszego slajdu &nbsp;|&nbsp; <b>Esc</b> — wyjdź z pełnego ekranu'
+		  footerHtmlMobile: 'Dotknij ikony <b>domku</b> na dole — powrót do pierwszego slajdu &nbsp;|&nbsp; Gest <b>Wstecz</b> — wyjdź z pełnego ekranu'
         },
         de: {
           title: "Vorführung beendet!",
@@ -1445,6 +1480,7 @@
           discuss: "Teile deine Eindrücke und diskutiere die Beiträge in der Community:",
           linksHtml: '<span class="final-platform">World of Players DE</span> &nbsp;•&nbsp; <span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span>',
           footerHtml: 'Drücke <b>Home</b> — zurück zur ersten Folie &nbsp;|&nbsp; <b>Esc</b> — Vollbild verlassen'
+		  footerHtmlMobile: 'Tippe unten auf das <b>Haus-Symbol</b> — zurück zur ersten Folie &nbsp;|&nbsp; <b>Zurück-Geste</b> — Vollbild verlassen'
         }
       }
     }
@@ -1637,7 +1673,7 @@
       layerEl.querySelector('.final-vote').textContent = fData.vote;
 	  layerEl.querySelector('.final-discuss').textContent = fData.discuss || '';
       layerEl.querySelector('.final-links').innerHTML = fData.linksHtml;
-      layerEl.querySelector('.final-footer').innerHTML = fData.footerHtml;
+      layerEl.querySelector('.final-footer').innerHTML = (isMobileDevice && fData.footerHtmlMobile) ? fData.footerHtmlMobile : fData.footerHtml;
 
       const voteBtn = layerEl.querySelector('.open-vote-btn');
       voteBtn.textContent = uiDict[currentLang].openVoteBtn;
@@ -1679,20 +1715,22 @@
       stepEl.style.display = capData.step ? 'inline-block' : 'none';
       layerEl.querySelector('.caption-title').textContent = capData.title || '';
       layerEl.querySelector('.caption-text').textContent = capData.text || '';
-      layerEl.querySelector('.caption-hint').textContent = uiDict[currentLang].revealHint;
+      const t = uiDict[currentLang];
+      layerEl.querySelector('.caption-hint').textContent = (isMobileDevice && t.revealHintMobile) ? t.revealHintMobile : t.revealHint;
     }
   }
   function renderIntroText() {
     const t = uiDict[currentLang];
     document.getElementById('intro-title').textContent = t.introTitle;
-    document.getElementById('intro-p1').innerHTML = t.introP1Html;
+    document.getElementById('intro-p1').innerHTML = (isMobileDevice && t.introP1HtmlMobile) ? t.introP1HtmlMobile : t.introP1Html;
     document.getElementById('intro-p2').innerHTML = t.introP2Html;
     document.getElementById('intro-ctrl-title').textContent = t.introCtrlTitle;
     document.getElementById('intro-author').textContent = getLocalized(CONTEST_CONFIG.author, currentLang);
 
     const listEl = document.getElementById('intro-ctrl-list');
     listEl.innerHTML = '';
-    t.introCtrlItemsHtml.forEach(itemHtml => {
+    const items = (isMobileDevice && t.introCtrlItemsHtmlMobile) ? t.introCtrlItemsHtmlMobile : t.introCtrlItemsHtml;
+    items.forEach(itemHtml => {
       const li = document.createElement('li');
       li.innerHTML = itemHtml;
       listEl.appendChild(li);

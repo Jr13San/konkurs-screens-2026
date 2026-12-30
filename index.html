@@ -2777,8 +2777,27 @@ async function getBrowserFingerprint() {
 </script>
 <button type="button" onclick="
   const m = /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
-  const d = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  alert('Mobile: ' + m + '\nDark: ' + d + '\nUA: ' + navigator.userAgent);
+  const sysDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;width:2px;height:2px;background-color:rgb(255,255,255);z-index:-1;';
+  document.body.appendChild(probe);
+  const bg = window.getComputedStyle(probe).backgroundColor;
+  probe.remove();
+
+  const rgb = bg.match(/\d+/g);
+  let brightness = 255;
+  if (rgb && rgb.length >= 3) {
+    brightness = Math.round((Number(rgb[0]) * 299 + Number(rgb[1]) * 587 + Number(rgb[2]) * 114) / 1000);
+  }
+  const forceDark = brightness < 200;
+
+  alert(
+    'Mobile: ' + m +
+    '\nSystem Dark (matchMedia): ' + sysDark +
+    '\nProbe BG: ' + bg + ' (brightness: ' + brightness + ')' +
+    '\nForce Dark detected: ' + forceDark
+  );
 " style="position:fixed;bottom:12px;left:12px;z-index:99999;padding:10px 14px;background:red;color:#fff;border:2px solid #fff;border-radius:8px;font-size:14px;font-weight:bold;">
   ТЕСТ ТЕМЫ
 </button>

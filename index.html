@@ -896,6 +896,42 @@
     .wizard-box { padding: 16px; }
     .zoom-close-circle { top: 8px; right: 8px; }
   }
+  
+  /* Уведомление о тёмной теме браузера на мобильных устройствах */
+#dark-theme-toast {
+  display: none;
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  z-index: 30;
+  max-width: min(340px, 88vw);
+  padding: 12px 34px 12px 14px;
+  background: rgba(18, 18, 22, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-radius: 10px;
+  color: #f3f4f6;
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+#dark-theme-toast.visible {
+  display: block;
+}
+#dark-theme-toast-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: #9ca3af;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+#dark-theme-toast-close:hover {
+  color: #fff;
+}
 </style>
 </head>
 <body>
@@ -2652,6 +2688,64 @@ async function getBrowserFingerprint() {
       btn.disabled = false;
     }
   };
+  
+  // Предупреждение о тёмной теме на мобильных устройствах
+(function initDarkThemeHint() {
+  const toast = document.getElementById('dark-theme-toast');
+  const toastText = document.getElementById('dark-theme-toast-text');
+  const closeBtn = document.getElementById('dark-theme-toast-close');
+  if (!toast || !toastText) return;
+
+  const hints = {
+    ru: "💡 Совет: если цвета и кнопки выглядят слишком тёмными, переключите тему браузера на светлую.",
+    en: "💡 Tip: if colors and buttons look overly darkened, switch your browser theme to light mode.",
+    pl: "💡 Wskazówka: jeśli kolory i przyciski są zbyt ciemne, przełącz motyw przeglądarki na jasny.",
+    de: "💡 Tipp: Falls Farben und Buttons zu stark abgedunkelt wirken, wechsle zum hellen Browser-Design."
+  };
+
+  let dismissed = false;
+  const isMobile = /Android|iPhone|iPad|iPod|SamsungBrowser/i.test(navigator.userAgent);
+  const darkQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+
+  function updateToast() {
+    if (dismissed || !isMobile || !darkQuery || !darkQuery.matches || currentIndex !== 0) {
+      toast.classList.remove('visible');
+      return;
+    }
+    toastText.textContent = hints[currentLang] || hints.en;
+    toast.classList.add('visible');
+  }
+
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    dismissed = true;
+    toast.classList.remove('visible');
+  });
+
+  if (darkQuery && darkQuery.addEventListener) {
+    darkQuery.addEventListener('change', updateToast);
+  }
+
+  // Обновляем при смене слайда или языка
+  const origShowSlide = showSlide;
+  showSlide = function(index, instant) {
+    origShowSlide(index, instant);
+    updateToast();
+  };
+
+  const origSetLang = setLanguage;
+  setLanguage = function(lang) {
+    origSetLang(lang);
+    updateToast();
+  };
+
+  updateToast();
+})();
+
 </script>
+<div id="dark-theme-toast">
+  <button id="dark-theme-toast-close" type="button" title="Закрыть">✕</button>
+  <span id="dark-theme-toast-text"></span>
+</div>
 </body>
 </html>

@@ -1145,6 +1145,24 @@
       de: "Artwork: Darya Plotnikova"
     }
   };
+  
+  (function fixSamsungColors() {
+  const c = document.createElement('canvas');
+  c.width = 1; c.height = 1;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = CONTEST_CONFIG.ribbonColor || '#d97706';
+  ctx.fillRect(0, 0, 1, 1);
+  const orangePng = `url(${c.toDataURL('image/png')})`;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .corner-ribbon, #start-fs-btn, .lang-pill.active, .lang-menu-item.active, .open-vote-btn {
+      background-image: ${orangePng} !important;
+      background-size: cover !important;
+    }
+  `;
+  document.head.appendChild(style);
+})();
 
   const SUPPORTED_LANGS = ["ru", "en", "pl", "de"];
   const MAX_SCORE = Number(CONTEST_CONFIG.maxScore) || 10;

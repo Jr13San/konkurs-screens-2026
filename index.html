@@ -154,6 +154,15 @@
   .intro-desc:last-child {
     margin-bottom: 0;
   }
+  .intro-note {
+    display: block;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 15.5px;
+    line-height: 1.4;
+    color: #d1d5db;
+  }
   .hl-cream {
     color: var(--highlight-cream);
     font-weight: 600;
@@ -899,41 +908,6 @@
     .zoom-close-circle { top: 8px; right: 8px; }
   }
   
-  /* Уведомление о тёмной теме браузера на мобильных устройствах */
-#dark-theme-toast {
-  display: none;
-  position: fixed;
-  top: 14px;
-  right: 14px;
-  z-index: 30;
-  max-width: min(340px, 88vw);
-  padding: 12px 34px 12px 14px;
-  background: rgba(18, 18, 22, 0.92);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  border-radius: 10px;
-  color: #f3f4f6;
-  font-size: 13px;
-  line-height: 1.4;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-}
-#dark-theme-toast.visible {
-  display: block;
-}
-#dark-theme-toast-close {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  background: none;
-  border: none;
-  color: #9ca3af;
-  font-size: 16px;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-#dark-theme-toast-close:hover {
-  color: #fff;
-}
 </style>
 </head>
 <body>
@@ -1190,7 +1164,7 @@
       revealHint: "Кликните или нажмите Пробел, чтобы открыть скриншот →",
       introTitle: getContestTitle('ru'),
       introP1Html: 'Для лучшего погружения нажмите <span class="hl-cream">«Смотреть презентацию во весь экран»</span> внизу — или просто кликните по экрану, чтобы перейти к работам участников.',
-      introP2: "Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.",
+      introP2Html: 'Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.<span class="intro-note">💡 Если на смартфоне изображение кажется затемнённым, переключите тему браузера на светлую.</span>',
       introCtrlTitle: "Управление в режиме просмотра:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Вперёд:</span> Пробел, клик мышью или стрелка →',
@@ -1219,7 +1193,7 @@
       revealHint: "Click or press Space to reveal the screenshot →",
       introTitle: getContestTitle('en'),
       introP1Html: 'For the best experience, click <span class="hl-cream">«Watch presentation in fullscreen»</span> below — or simply click anywhere on the screen to go to the entries.',
-      introP2: "Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.",
+      introP2Html: 'Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.<span class="intro-note">💡 Tip: if the screen looks overly darkened on mobile, switch your browser theme to light mode.</span>',
       introCtrlTitle: "Viewer Controls:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Next:</span> Spacebar, mouse click, or → arrow',
@@ -1248,7 +1222,7 @@
       revealHint: "Kliknij lub naciśnij Spację, aby odsłonić zrzut ekranu →",
       introTitle: getContestTitle('pl'),
       introP1Html: 'Dla najlepszych wrażeń kliknij <span class="hl-cream">«Oglądaj prezentację na pełnym ekranie»</span> na dole — lub po prostu kliknij ekran, aby przejść do prac uczestników.',
-      introP2: "Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.",
+      introP2Html: 'Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.<span class="intro-note">💡 Wskazówka: jeśli na telefonie obraz wydaje się zbyt ciemny, przełącz motyw przeglądarki na jasny.</span>',
       introCtrlTitle: "Sterowanie w trybie przeglądania:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Dalej:</span> Spacja, kliknięcie myszą lub strzałka →',
@@ -1277,7 +1251,7 @@
       revealHint: "Klicken oder Leertaste drücken, um den Screenshot anzuzeigen →",
       introTitle: getContestTitle('de'),
       introP1Html: 'Für das beste Erlebnis klicke unten auf <span class="hl-cream">«Präsentation im Vollbild ansehen»</span> — oder klicke einfach auf den Bildschirm, um zu den Beiträgen zu gelangen.',
-      introP2: "Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.",
+      introP2Html: 'Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.<span class="intro-note">💡 Tipp: Falls das Bild auf dem Smartphone zu dunkel wirkt, wechsle zum hellen Browser-Design.</span>',
       introCtrlTitle: "Steuerung im Ansichtsmodus:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Weiter:</span> Leertaste, Mausklick oder Pfeil →',
@@ -1704,7 +1678,7 @@
     const t = uiDict[currentLang];
     document.getElementById('intro-title').textContent = t.introTitle;
     document.getElementById('intro-p1').innerHTML = t.introP1Html;
-    document.getElementById('intro-p2').textContent = t.introP2;
+    document.getElementById('intro-p2').innerHTML = t.introP2Html;
     document.getElementById('intro-ctrl-title').textContent = t.introCtrlTitle;
     document.getElementById('intro-author').textContent = getLocalized(CONTEST_CONFIG.author, currentLang);
 
@@ -2697,82 +2671,6 @@ async function getBrowserFingerprint() {
   };
   
 
-// Предупреждение о тёмной теме на мобильных устройствах
-// Предупреждение о тёмной теме и принудительном затемнении на мобильных устройствах
-// Подсказка про тёмную тему браузера для мобильных устройств на первом слайде
-(function initDarkThemeHint() {
-  const toast = document.getElementById('dark-theme-toast');
-  const toastText = document.getElementById('dark-theme-toast-text');
-  const closeBtn = document.getElementById('dark-theme-toast-close');
-  if (!toast || !toastText) return;
-
-  const hints = {
-    ru: "💡 Совет: если цвета и кнопки выглядят слишком тёмными, переключите тему браузера на светлую или отключите автозатемнение сайтов.",
-    en: "💡 Tip: if colors and buttons look overly darkened, switch your browser theme to light mode or disable auto-darkening.",
-    pl: "💡 Wskazówka: jeśli kolory i przyciski są zbyt ciemne, przełącz motyw przeglądarki na jasny.",
-    de: "💡 Tipp: Falls Farben und Buttons zu stark abgedunkelt wirken, wechsle zum hellen Browser-Design."
-  };
-
-  let dismissed = false;
-  const isMobile = /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
-
-  function updateToast() {
-    if (dismissed || !isMobile || currentIndex > 0) {
-      toast.classList.remove('visible');
-      return;
-    }
-    toastText.textContent = hints[currentLang] || hints.en;
-    toast.classList.add('visible');
-  }
-
-  closeBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    dismissed = true;
-    toast.classList.remove('visible');
-  });
-
-  const origShowSlide = showSlide;
-  showSlide = function(index, instant) {
-    origShowSlide(index, instant);
-    updateToast();
-  };
-
-  const origSetLang = setLanguage;
-  setLanguage = function(lang) {
-    origSetLang(lang);
-    updateToast();
-  };
-
-  updateToast();
-})();
-
-
 </script>
-<button type="button" onclick="
-  const m = /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1;
-  const sysDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-
-  const probe = document.createElement('div');
-  probe.style.cssText = 'position:fixed;width:2px;height:2px;background-color:rgb(255,255,255);z-index:-1;';
-  document.body.appendChild(probe);
-  const bg = window.getComputedStyle(probe).backgroundColor;
-  probe.remove();
-
-  const rgb = bg.match(/\d+/g);
-  let brightness = 255;
-  if (rgb && rgb.length >= 3) {
-    brightness = Math.round((Number(rgb[0]) * 299 + Number(rgb[1]) * 587 + Number(rgb[2]) * 114) / 1000);
-  }
-  const forceDark = brightness < 200;
-
-  alert(
-    'Mobile: ' + m +
-    '\nSystem Dark (matchMedia): ' + sysDark +
-    '\nProbe BG: ' + bg + ' (brightness: ' + brightness + ')' +
-    '\nForce Dark detected: ' + forceDark
-  );
-" style="position:fixed;bottom:12px;left:12px;z-index:99999;padding:10px 14px;background:red;color:#fff;border:2px solid #fff;border-radius:8px;font-size:14px;font-weight:bold;">
-  ТЕСТ ТЕМЫ
-</button>
 </body>
 </html>

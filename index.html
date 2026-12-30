@@ -127,19 +127,51 @@
     display: block;
   }
 
+  /* Переключатель 4 языков на стартовом слайде */
+  #top-lang-switch {
+    position: absolute;
+    left: 4.5%;
+    bottom: calc(100% - 9.2% - 0px); /* Сдвигаем на 1px вниз, чтобы перекрыть верхнюю рамку плашки и убрать шов */
+    z-index: 3;
+    pointer-events: auto;
+    background: rgba(10, 10, 12, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    padding: 5px 6px 5px;
+    display: flex;
+    gap: 6px;
+    transition: opacity 0.3s ease;
+  }
+  #top-lang-switch.hidden { opacity: 0; pointer-events: none; }
+  
   .intro-top-panel {
     position: absolute;
     left: 4.5%;
     top: 9.2%;
     width: 91%;
     padding: 26px 96px 26px 32px;
-    background: rgba(10, 10, 12, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 10, 12, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0);
     border-radius: 0 14px 14px 14px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
     text-align: left;
   }
   
+  /* Нижняя левая тёмная плашка управления */
+  .intro-bottom-panel {
+    position: absolute;
+    left: 4.5%;
+    bottom: 12.5%;
+    width: auto;
+    max-width: 68%;
+    padding: 20px 28px;
+    background: rgba(10, 10, 12, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    text-align: left;
+  }
   
   .intro-main-title {
     font-size: 36px;
@@ -215,20 +247,7 @@
     border-bottom: 1px solid rgba(0, 0, 0, 0.3);
   }
 
-  /* Нижняя левая тёмная плашка управления */
-  .intro-bottom-panel {
-    position: absolute;
-    left: 4.5%;
-    bottom: 12.5%;
-    width: auto;
-    max-width: 68%;
-    padding: 20px 28px;
-    background: rgba(10, 10, 12, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 14px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
-    text-align: left;
-  }
+  
   .intro-ctrl-title {
     font-size: 22px;
     font-weight: 700;
@@ -257,23 +276,7 @@
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
   }
 
-  /* Переключатель 4 языков на стартовом слайде */
-  #top-lang-switch {
-    position: absolute;
-    left: 4.5%;
-    bottom: calc(100% - 9.2% - 1px); /* Сдвигаем на 1px вниз, чтобы перекрыть верхнюю рамку плашки и убрать шов */
-    z-index: 3;
-    pointer-events: auto;
-    background: rgba(10, 10, 12, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-bottom: none;
-    border-radius: 10px 10px 0 0;
-    padding: 5px 6px 5px;
-    display: flex;
-    gap: 6px;
-    transition: opacity 0.3s ease;
-  }
-  #top-lang-switch.hidden { opacity: 0; pointer-events: none; }
+  
 
   .lang-pill {
     background: none;
@@ -474,6 +477,11 @@
   }
   #start-fs-btn:hover { background: rgba(234, 88, 12, 1); }
   #start-fs-btn.hidden { opacity: 0; pointer-events: none; }
+  #start-fs-btn.is-fs-mode {
+    padding: 15px 46px;
+    font-size: 16px;
+    letter-spacing: 0.02em;
+  }
 
   .ui-element {
     position: fixed;
@@ -1896,6 +1904,7 @@
 
     if (currentIndex === 0) {
       bottomBar.classList.add('on-first-slide');
+      startFsBtn.classList.toggle('is-fs-mode', isFs);
       startFsText.textContent = isFs ? t.goToWorks : t.startFs;
       startFsBtn.title = isFs ? t.goToWorksTitle : t.startFsTitle;
       startFsIcon.style.display = isFs ? 'none' : 'block';

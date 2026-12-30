@@ -2468,25 +2468,78 @@
   };
 
 async function getBrowserFingerprint() {
-const canvas = document.createElement('canvas');
-const ctx = canvas.getContext('2d');
-ctx.textBaseline = "top";
-ctx.font = "14px 'Arial'";
-ctx.fillStyle = "#f60";
-ctx.fillRect(125, 1, 62, 20);
-ctx.fillStyle = "#069";
-ctx.fillText("GothicVote_FP_2027", 2, 15);
-const raw = [
-navigator.userAgent,
-navigator.language,
-screen.width + "x" + screen.height + "x" + screen.colorDepth,
-Intl.DateTimeFormat().resolvedOptions().timeZone,
-navigator.hardwareConcurrency || "unknown",
-canvas.toDataURL()
-].join("|||");
-const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
-return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+  // 1. Усложнённый Canvas (шрифты + градиент + эмодзи)
+  let canvasData = "";
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 240;
+    canvas.height = 60;
+    const ctx = canvas.getContext('2d');
+    ctx.textBaseline = "top";
+    ctx.font = "14px 'Arial'";
+    const grad = ctx.createLinearGradient(0, 0, 240, 0);
+    grad.addColorStop(0, "#f60");
+    grad.addColorStop(1, "#069");
+    ctx.fillStyle = grad;
+    ctx.fillRect(10, 5, 180, 25);
+    ctx.fillStyle = "rgba(102, 204, 0, 0.7)";
+    ctx.fillText("GothicVote_2026 🦊⚔️🔥", 4, 12);
+    canvasData = canvas.toDataURL();
+  } catch (e) {}
+
+  // 2. Модель видеокарты через WebGL
+  let webglInfo = "no_webgl";
+  try {
+    const glCanvas = document.createElement('canvas');
+    const gl = glCanvas.getContext('webgl') || glCanvas.getContext('experimental-webgl');
+    if (gl) {
+      const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+      const vendor = debugInfo ? gl.getParameter(debugInfo.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      const renderer = debugInfo ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const exts = (gl.getSupportedExtensions() || []).length;
+      webglInfo = `${vendor}~${renderer}~${exts}`;
+    }
+  } catch (e) {}
+
+  // 3. Звуковой отпечаток (AudioContext)
+  let audioHash = "no_audio";
+  try {
+    const AudioCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (AudioCtx) {
+      const ctx = new AudioCtx(1, 44100, 44100);
+      const osc = ctx.createOscillator();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(10000, ctx.currentTime);
+      const comp = ctx.createDynamicsCompressor();
+      osc.connect(comp);
+      comp.connect(ctx.destination);
+      osc.start(0);
+      const buffer = await ctx.startRendering();
+      const data = buffer.getChannelData(0);
+      let sum = 0;
+      for (let i = 4500; i < 5000; i++) sum += Math.abs(data[i]);
+      audioHash = sum.toFixed(6);
+    }
+  } catch (e) {}
+
+  // 4. Сборка всех параметров устройства
+  const raw = [
+    navigator.userAgent,
+    (navigator.languages || [navigator.language]).join(","),
+    `${screen.width}x${screen.height}x${screen.colorDepth}x${window.devicePixelRatio || 1}`,
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+    navigator.hardwareConcurrency || "u",
+    navigator.deviceMemory || "u",
+    navigator.maxTouchPoints || 0,
+    webglInfo,
+    audioHash,
+    canvasData
+  ].join("|||");
+
+  const hashBuffer = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 28);
 }
+
 
   const TURNSTILE_SITE_KEY = CONTEST_CONFIG.turnstileSiteKey || "0x4AAAAAAHHQOjn6xCOVbTQ_";
   let cfToken = "";
@@ -2532,20 +2585,36 @@ return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2
   }
 
   async function getUserIP() {
-    const services = [
-    "https://api.ipify.org?format=json",
-    "https://api.db-ip.com"
+  // 1. Cloudflare Trace (самый надёжный, реже всего блокируется)
+  const cfEndpoints = [
+    "https://www.cloudflare.com" + "/cdn-cgi/trace",
+    "https://1.1.1.1" + "/cdn-cgi/trace"
   ];
-    for (const url of services) {
-      try {
-        const res = await fetch(url);
-        const data = await res.json();
-        const ip = data.ip || data.ipAddress;
-        if (ip) return ip;
-      } catch (e) {}
-    }
-    return "blocked_or_offline";
+  for (const url of cfEndpoints) {
+    try {
+      const res = await fetch(url);
+      const text = await res.text();
+      const match = text.match(/ip=(.+)/);
+      if (match && match[1]) return match[1].trim();
+    } catch (e) {}
   }
+
+  // 2. JSON-сервисы (ipify и db-ip с правильным путём /v2/free/self)
+  const jsonServices = [
+    "https://api.ipify.org" + "?format=json",
+    "https://api.db-ip.com" + "/v2/free/self"
+  ];
+  for (const url of jsonServices) {
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      const ip = data.ip || data.ipAddress;
+      if (ip) return ip;
+    } catch (e) {}
+  }
+
+  return "blocked_or_offline";
+}
 
   document.getElementById("wiz-submit-all").onclick = async () => {
     const btn = document.getElementById("wiz-submit-all");

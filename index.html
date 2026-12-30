@@ -155,13 +155,16 @@
     margin-bottom: 0;
   }
   .intro-note {
-    display: block;
+    display: none;
     margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.16);
     font-size: 19px;
     line-height: 1.48;
     color: #f3f4f6;
+  }
+  html.is-mobile .intro-note {
+    display: block;
   }
   .hl-cream {
     color: var(--highlight-cream);
@@ -1136,6 +1139,11 @@
 
   const SUPPORTED_LANGS = ["ru", "en", "pl", "de"];
   const MAX_SCORE = Number(CONTEST_CONFIG.maxScore) || 10;
+  
+  const isMobileDevice = /Android|iPhone|iPad|iPod|SamsungBrowser|Mobile/i.test(navigator.userAgent);
+  if (isMobileDevice) {
+    document.documentElement.classList.add('is-mobile');
+  }
 
   function getContestTitle(lang) {
     const ct = CONTEST_CONFIG.contestTitle;

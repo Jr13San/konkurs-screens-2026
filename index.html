@@ -1859,33 +1859,36 @@
     const baseH = baseW / imgRatio;
     const exactScale = renderW / baseW;
 
+    // 1. Масштаб переключателя языков
+    const langScale = isMobileDevice
+      ? Math.max(0.75, Math.min(1.0, exactScale * 1.6))
+      : exactScale;
+
+    // В горизонтальном режиме на смартфоне, если сверху мало места (offsetY === 0),
+    // слегка сдвигаем сам слайд вниз, чтобы над плашкой поместились крупные кнопки языка
+    const isLandscapeMobile = isMobileDevice && vw > vh && offsetY < 16;
+    const topPush = isLandscapeMobile ? 22 : 0;
+
     introOverlay.style.width = `${baseW}px`;
     introOverlay.style.height = `${baseH}px`;
     introOverlay.style.left = `${offsetX / exactScale}px`;
-    introOverlay.style.top = `${offsetY / exactScale}px`;
+    introOverlay.style.top = `${(offsetY + topPush) / exactScale}px`;
     introOverlay.style.transform = 'none';
     introOverlay.style.zoom = exactScale;
 
-    // Масштаб и отступ переключателя языков (на мобильных делаем крупнее и отступаем от края плёнки)
-    const langScale = isMobileDevice
-      ? Math.max(0.78, Math.min(1.15, exactScale * 1.85))
-      : exactScale;
+    // 2. Позиция переключателя языков — ВСЕГДА строго над верхней плашкой с зазором 6px
+    const panelLeft = offsetX + renderW * 0.045;
+    const panelTop = offsetY + topPush + renderH * 0.065;
 
-    const langLeft = Math.max(14, offsetX + renderW * 0.045);
-    const langTop = Math.max(14, offsetY + renderH * 0.055);
+    topLangSwitch.style.left = `${Math.max(12, panelLeft)}px`;
+    topLangSwitch.style.top = `${Math.max(46, panelTop - 6)}px`;
+    topLangSwitch.style.transformOrigin = 'bottom left';
+    topLangSwitch.style.transform = `translateY(-100%) scale(${langScale})`;
 
-    topLangSwitch.style.left = `${langLeft}px`;
-    topLangSwitch.style.top = `${langTop}px`;
-    // Если плашка прижата к самому верху экрана (вертикальный режим), не уводим её за экран через translateY(-100%)
-    const isNearTopEdge = (offsetY + renderH * 0.055) < 48;
-    topLangSwitch.style.transform = isNearTopEdge
-      ? `scale(${langScale})`
-      : `translateY(-100%) scale(${langScale})`;
-    topLangSwitch.style.transformOrigin = isNearTopEdge ? 'top left' : 'bottom left';
-
+    // 3. Позиция главной кнопки запуска
     const btnScale = Math.max(0.65, Math.min(1.15, renderW / 1280));
     const x = offsetX + (renderW * START_BTN_POS.leftPercent / 100);
-    const y = offsetY + (renderH * START_BTN_POS.topPercent / 100);
+    const y = offsetY + topPush + (renderH * START_BTN_POS.topPercent / 100);
     startFsBtn.style.left = `${x}px`;
     startFsBtn.style.top = `${y}px`;
     startFsBtn.style.transform = `translate(-50%, -50%) scale(${btnScale})`;

@@ -138,8 +138,11 @@
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     text-align: left;
   }
+  
+  /* Мобильный режим: стыкуем вкладками (как TabControl) вплотную к верхней плашке */
   html.is-mobile .intro-top-panel {
-    top: 9.8%;
+    top: 9.2%;
+    border-top-left-radius: 0; /* Убираем скругление под вкладками */
   }
   .intro-main-title {
     font-size: 36px;
@@ -258,8 +261,11 @@
 
   /* Переключатель 4 языков на стартовом слайде */
   #top-lang-switch {
-    position: fixed;
-    z-index: 16;
+    position: absolute;
+    left: 4.5%;
+    bottom: calc(100% - 6.5% + 6px); /* На ПК — точно как было, с зазором 6px над плашкой */
+    z-index: 3;
+    pointer-events: auto;
     background: rgba(12, 12, 14, 0.85);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -267,10 +273,18 @@
     padding: 3px;
     display: flex;
     gap: 4px;
-    transform-origin: bottom left;
     transition: opacity 0.3s ease;
   }
   #top-lang-switch.hidden { opacity: 0; pointer-events: none; }
+  html.is-mobile #top-lang-switch {
+    bottom: calc(100% - 9.2%); /* Вплотную без зазора */
+    padding: 5px 6px 4px;
+    gap: 6px;
+    background: rgba(10, 10, 12, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
   .lang-pill {
     background: none;
     border: none;
@@ -288,8 +302,9 @@
     color: #fff;
   }
   html.is-mobile .lang-pill {
-    font-size: 14px;
-    padding: 6px 11px;
+    font-size: 20px; /* В координатах 1280px это крупная и удобная вкладка */
+    padding: 7px 18px;
+    border-radius: 6px;
   }
   /* Карточка с описанием работы поверх размытого фона */
   .slide-caption {
@@ -934,13 +949,7 @@
   <span id="dark-theme-toast-text"></span>
 </div>
 
-<!-- Переключатель 4 языков на стартовом слайде -->
-<div id="top-lang-switch">
-  <button class="lang-pill active" data-lang="ru" type="button">RU</button>
-  <button class="lang-pill" data-lang="en" type="button">EN</button>
-  <button class="lang-pill" data-lang="pl" type="button">PL</button>
-  <button class="lang-pill" data-lang="de" type="button">DE</button>
-</div>
+
 
 <div id="stage">
   <div id="layer-a" class="slide-layer">
@@ -975,6 +984,13 @@
     </div>
     <!-- Сгенерированный титульник поверх чистого арта 01.jpg -->
     <div id="intro-overlay" class="visible">
+		<!-- Переключатель 4 языков на стартовом слайде -->
+		<div id="top-lang-switch">
+		  <button class="lang-pill active" data-lang="ru" type="button">RU</button>
+		  <button class="lang-pill" data-lang="en" type="button">EN</button>
+		  <button class="lang-pill" data-lang="pl" type="button">PL</button>
+		  <button class="lang-pill" data-lang="de" type="button">DE</button>
+		</div>
       <div class="intro-top-panel">
         <div class="corner-ribbon-wrap">
           <div id="intro-ribbon-year" class="corner-ribbon">2026</div>
@@ -1870,23 +1886,7 @@
     introOverlay.style.transform = 'none';
     introOverlay.style.zoom = exactScale;
 
-    // 2. Переключатель языков: на ПК — оригинал, на смартфоне — ставим с безопасным отступом от верхнего края
-    if (isMobileDevice) {
-      const langScale = Math.max(0.76, Math.min(1.0, exactScale * 1.55));
-      const panelTopPx = offsetY + renderH * 0.098;
-      // Ставим на 6px выше плашки конкурса, но не выше, чем 42px от верхнего края экрана (чтобы кнопки не обрезались)
-      const langBottomPx = Math.max(42, panelTopPx - 6);
 
-      topLangSwitch.style.left = `${offsetX + renderW * 0.045}px`;
-      topLangSwitch.style.top = `${langBottomPx}px`;
-      topLangSwitch.style.transformOrigin = 'bottom left';
-      topLangSwitch.style.transform = `translateY(-100%) scale(${langScale})`;
-    } else {
-      topLangSwitch.style.left = `${offsetX + renderW * 0.045}px`;
-      topLangSwitch.style.top = `${offsetY + renderH * 0.055}px`;
-      topLangSwitch.style.transformOrigin = 'bottom left';
-      topLangSwitch.style.transform = `translateY(-100%) scale(${exactScale})`;
-    }
 
     // 3. Главная кнопка запуска — без изменений
     const btnScale = Math.max(0.65, Math.min(1.15, renderW / 1280));

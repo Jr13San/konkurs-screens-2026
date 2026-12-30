@@ -138,6 +138,9 @@
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     text-align: left;
   }
+  html.is-mobile .intro-top-panel {
+    top: 9.8%;
+  }
   .intro-main-title {
     font-size: 36px;
     font-weight: 700;
@@ -1867,11 +1870,15 @@
     introOverlay.style.transform = 'none';
     introOverlay.style.zoom = exactScale;
 
-    // 2. Переключатель языков: на ПК — 1-в-1 оригинал, на смартфоне — умеренно крупнее
+    // 2. Переключатель языков: на ПК — оригинал, на смартфоне — ставим с безопасным отступом от верхнего края
     if (isMobileDevice) {
-      const langScale = Math.max(0.62, Math.min(0.88, exactScale * 1.35));
+      const langScale = Math.max(0.76, Math.min(1.0, exactScale * 1.55));
+      const panelTopPx = offsetY + renderH * 0.098;
+      // Ставим на 6px выше плашки конкурса, но не выше, чем 42px от верхнего края экрана (чтобы кнопки не обрезались)
+      const langBottomPx = Math.max(42, panelTopPx - 6);
+
       topLangSwitch.style.left = `${offsetX + renderW * 0.045}px`;
-      topLangSwitch.style.top = `${offsetY + renderH * 0.056}px`;
+      topLangSwitch.style.top = `${langBottomPx}px`;
       topLangSwitch.style.transformOrigin = 'bottom left';
       topLangSwitch.style.transform = `translateY(-100%) scale(${langScale})`;
     } else {

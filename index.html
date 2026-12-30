@@ -284,6 +284,10 @@
     background: rgba(217, 119, 6, 0.94);
     color: #fff;
   }
+  html.is-mobile .lang-pill {
+    font-size: 15px;
+    padding: 8px 13px;
+  }
   /* Карточка с описанием работы поверх размытого фона */
   .slide-caption {
     position: relative;
@@ -1186,7 +1190,7 @@
         '<span class="intro-ctrl-key">Вперёд:</span> свайп влево или нажатие на правую часть экрана',
         '<span class="intro-ctrl-key">Назад:</span> свайп вправо или нажатие на левую часть экрана',
         '<span class="intro-ctrl-key">Язык / Language:</span> переключатель RU | EN | PL | DE в углу или на нижней панели',
-        '<span class="intro-ctrl-key">Выход из полного экрана:</span> системный жест «Назад»'
+        '<span class="intro-ctrl-key">Выход из полного экрана:</span> кнопка «Свернуть» внизу или системная кнопка «Назад»'
       ],
       openVoteBtn: "★ Оценить работы участников (без регистрации)"
     },
@@ -1223,7 +1227,7 @@
         '<span class="intro-ctrl-key">Next:</span> swipe left or tap the right side of the screen',
         '<span class="intro-ctrl-key">Previous:</span> swipe right or tap the left side of the screen',
         '<span class="intro-ctrl-key">Language:</span> RU | EN | PL | DE switch in the corner or bottom bar',
-        '<span class="intro-ctrl-key">Exit fullscreen:</span> system Back gesture'
+        '<span class="intro-ctrl-key">Exit fullscreen:</span> «Exit» button below or system Back button'
       ],
       openVoteBtn: "★ Rate the Entries (No Registration)"
     },
@@ -1260,7 +1264,7 @@
         '<span class="intro-ctrl-key">Dalej:</span> przesuń w lewo lub dotknij prawej strony ekranu',
         '<span class="intro-ctrl-key">Wstecz:</span> przesuń w prawo lub dotknij lewej strony ekranu',
         '<span class="intro-ctrl-key">Język:</span> przełącznik RU | EN | PL | DE w rogu lub na dolnym pasku',
-        '<span class="intro-ctrl-key">Wyjście z pełnego ekranu:</span> systemowy gest Wstecz'
+        '<span class="intro-ctrl-key">Wyjście z pełnego ekranu:</span> przycisk «Zamknij» na dole lub systemowy przycisk Wstecz'
       ],
       openVoteBtn: "★ Oceń prace uczestników (bez rejestracji)"
     },
@@ -1297,7 +1301,7 @@
         '<span class="intro-ctrl-key">Weiter:</span> nach links wischen oder rechts auf den Bildschirm tippen',
         '<span class="intro-ctrl-key">Zurück:</span> nach rechts wischen oder links auf den Bildschirm tippen',
         '<span class="intro-ctrl-key">Sprache:</span> RU | EN | PL | DE Schalter in der Ecke oder unten',
-        '<span class="intro-ctrl-key">Vollbild beenden:</span> System-Zurück-Geste'
+        '<span class="intro-ctrl-key">Vollbild beenden:</span> Button «Beenden» unten oder System-Zurück-Taste'
       ],
       openVoteBtn: "★ Beiträge bewerten (ohne Registrierung)"
     }
@@ -1453,7 +1457,7 @@
           discuss: "Поделиться впечатлениями и обсудить работы можно на площадках сообщества:",
           linksHtml: '<span class="final-platform">World of Players RU</span> &nbsp;•&nbsp; <span class="final-platform">World of Morgrad RU</span> &nbsp;•&nbsp; <span class="final-platform">RPG Russia</span> &nbsp;•&nbsp; <span class="final-platform">ВК (Орден Хранителей)</span>',
           footerHtml: 'Нажмите <b>Home</b> — вернуться к первому слайду &nbsp;|&nbsp; <b>Esc</b> — выйти из полного экрана',
-		  footerHtmlMobile: 'Нажмите на <b>домик</b> внизу — вернуться к первому слайду &nbsp;|&nbsp; Жест <b>«Назад»</b> — выйти из полного экрана'
+		  footerHtmlMobile: 'Нажмите на <b>домик</b> внизу — вернуться к первому слайду &nbsp;|&nbsp; Кнопка <b>«Свернуть»</b> — выйти из полного экрана'
         },
         en: {
           title: "Viewing completed!",
@@ -1462,7 +1466,7 @@
           discuss: "Share your impressions and discuss the entries in community threads:",
           linksHtml: '<span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span> &nbsp;•&nbsp; <span class="final-platform">World of Players</span>',
           footerHtml: 'Press <b>Home</b> — return to the first slide &nbsp;|&nbsp; <b>Esc</b> — exit fullscreen',
-		  footerHtmlMobile: 'Tap the <b>Home icon</b> below — return to the first slide &nbsp;|&nbsp; <b>Back gesture</b> — exit fullscreen'
+		  footerHtmlMobile: 'Tap the <b>Home icon</b> below — return to the first slide &nbsp;|&nbsp; <b>«Exit»</b> button — exit fullscreen'
         },
         pl: {
           title: "Oglądanie zakończone!",
@@ -1471,7 +1475,7 @@
           discuss: "Podziel się wrażeniami i podyskutuj o pracach na forach społeczności:",
           linksHtml: '<span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span> &nbsp;•&nbsp; <span class="final-platform">Bractwo Spolszczenia / Modding</span>',
           footerHtml: 'Naciśnij <b>Home</b> — powrót do pierwszego slajdu &nbsp;|&nbsp; <b>Esc</b> — wyjdź z pełnego ekranu',
-		  footerHtmlMobile: 'Dotknij ikony <b>domku</b> na dole — powrót do pierwszego slajdu &nbsp;|&nbsp; Gest <b>Wstecz</b> — wyjdź z pełnego ekranu'
+		  footerHtmlMobile: 'Dotknij ikony <b>domku</b> na dole — powrót do pierwszego slajdu &nbsp;|&nbsp; Przycisk <b>«Zamknij»</b> — wyjdź z pełnego ekranu'
         },
         de: {
           title: "Vorführung beendet!",
@@ -1480,7 +1484,7 @@
           discuss: "Teile deine Eindrücke und diskutiere die Beiträge in der Community:",
           linksHtml: '<span class="final-platform">World of Players DE</span> &nbsp;•&nbsp; <span class="final-platform">r/worldofgothic</span> &nbsp;•&nbsp; <span class="final-platform">Gothic Discord</span>',
           footerHtml: 'Drücke <b>Home</b> — zurück zur ersten Folie &nbsp;|&nbsp; <b>Esc</b> — Vollbild verlassen',
-		  footerHtmlMobile: 'Tippe unten auf das <b>Haus-Symbol</b> — zurück zur ersten Folie &nbsp;|&nbsp; <b>Zurück-Geste</b> — Vollbild verlassen'
+		  footerHtmlMobile: 'Tippe unten auf das <b>Haus-Symbol</b> — zurück zur ersten Folie &nbsp;|&nbsp; Button <b>«Beenden»</b> — Vollbild verlassen'
         }
       }
     }
@@ -1862,9 +1866,22 @@
     introOverlay.style.transform = 'none';
     introOverlay.style.zoom = exactScale;
 
-    topLangSwitch.style.left = `${offsetX + renderW * 0.045}px`;
-    topLangSwitch.style.top = `${offsetY + renderH * 0.055}px`;
-    topLangSwitch.style.transform = `translateY(-100%) scale(${exactScale})`;
+    // Масштаб и отступ переключателя языков (на мобильных делаем крупнее и отступаем от края плёнки)
+    const langScale = isMobileDevice
+      ? Math.max(0.78, Math.min(1.15, exactScale * 1.85))
+      : exactScale;
+
+    const langLeft = Math.max(14, offsetX + renderW * 0.045);
+    const langTop = Math.max(14, offsetY + renderH * 0.055);
+
+    topLangSwitch.style.left = `${langLeft}px`;
+    topLangSwitch.style.top = `${langTop}px`;
+    // Если плашка прижата к самому верху экрана (вертикальный режим), не уводим её за экран через translateY(-100%)
+    const isNearTopEdge = (offsetY + renderH * 0.055) < 48;
+    topLangSwitch.style.transform = isNearTopEdge
+      ? `scale(${langScale})`
+      : `translateY(-100%) scale(${langScale})`;
+    topLangSwitch.style.transformOrigin = isNearTopEdge ? 'top left' : 'bottom left';
 
     const btnScale = Math.max(0.65, Math.min(1.15, renderW / 1280));
     const x = offsetX + (renderW * START_BTN_POS.leftPercent / 100);

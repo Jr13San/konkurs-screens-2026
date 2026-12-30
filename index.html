@@ -2710,6 +2710,18 @@ async function getBrowserFingerprint() {
 
   function updateToast() {
     const isDark = darkQuery && darkQuery.matches;
+    
+    // Временная диагностика в консоли и на экране:
+    const debugInfo = `Mobile: ${isMobile} | Dark: ${Boolean(isDark)} | Slide: ${currentIndex}`;
+    let dbgEl = document.getElementById('dbg-theme-bar');
+    if (!dbgEl) {
+      dbgEl = document.createElement('div');
+      dbgEl.id = 'dbg-theme-bar';
+      dbgEl.style.cssText = 'position:fixed;bottom:10px;left:10px;z-index:9999;background:red;color:#fff;padding:6px 10px;font-size:12px;border-radius:6px;';
+      document.body.appendChild(dbgEl);
+    }
+    dbgEl.textContent = debugInfo;
+
     if (dismissed || !isMobile || !isDark || currentIndex > 0) {
       toast.classList.remove('visible');
       return;

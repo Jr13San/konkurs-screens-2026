@@ -1032,19 +1032,6 @@
     color: #d4a359;
     font-weight: 600;
   }
-  
-  #cf-turnstile-box iframe {
-    color-scheme: light !important;
-    forced-color-adjust: none !important;
-  }
-
-  /* Компенсация бага точек для Samsung Browser */
-  html.is-samsung #cf-turnstile-box {
-    hue-rotate(180deg);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  
 </style>
 </head>
 <body>
@@ -2929,13 +2916,9 @@ async function getBrowserFingerprint() {
       updateWizardProgress();
       return;
     }
-	const isSamsungBrowser = /SamsungBrowser/i.test(navigator.userAgent);
-	  if (isSamsungBrowser) {
-		document.documentElement.classList.add('is-samsung');
-	  }
     cfWidgetId = window.turnstile.render("#cf-turnstile-box", {
       sitekey: TURNSTILE_SITE_KEY,
-      theme: isMobileDevice ? "light" : "dark",
+      theme: "dark",
       language: currentLang,
       callback: function(token) {
         cfToken = token;
@@ -2952,37 +2935,96 @@ async function getBrowserFingerprint() {
     });
   }
 
+  let cachedUserIp = null;
+  let ipFetchPromise = null;
+
+  function fetchIpWithTimeout(url, timeoutMs = 3000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    return fetch(url, { signal: controller.signal, cache: "no-store" })
+      .finally(() => clearTimeout(timer));
+  }
+
   async function getUserIP() {
-  // 1. Cloudflare Trace (самый надёжный, реже всего блокируется)
-  const cfEndpoints = [
-    "https://www.cloudflare.com" + "/cdn-cgi/trace",
-    "https://1.1.1.1" + "/cdn-cgi/trace"
-  ];
-  for (const url of cfEndpoints) {
-    try {
-      const res = await fetch(url);
-      const text = await res.text();
-      const match = text.match(/ip=(.+)/);
-      if (match && match[1]) return match[1].trim();
-    } catch (e) {}
-  }
+    if (cachedUserIp && cachedUserIp !== "blocked_or_offline") {
+      return cachedUserIp;
+    }
+    if (ipFetchPromise) {
+      return ipFetchPromise;
+    }
 
-  // 2. JSON-сервисы (ipify и db-ip с правильным путём /v2/free/self)
-  const jsonServices = [
-    "https://api.ipify.org" + "?format=json",
-    "https://api.db-ip.com" + "/v2/free/self"
-  ];
-  for (const url of jsonServices) {
-    try {
-      const res = await fetch(url);
-      const data = await res.json();
-      const ip = data.ip || data.ipAddress;
-      if (ip) return ip;
-    } catch (e) {}
-  }
+    const endpoints = [
+      // 1. Cloudflare Trace
+      {
+        url: "https://www.cloudflare.com" + "/cdn-cgi/trace",
+        parse: async (res) => {
+          const text = await res.text();
+          const m = text.match(/ip=(.+)/);
+          return m ? m[1].trim() : null;
+        }
+      },
+      {
+        url: "https://1.1.1.1" + "/cdn-cgi/trace",
+        parse: async (res) => {
+          const text = await res.text();
+          const m = text.match(/ip=(.+)/);
+          return m ? m[1].trim() : null;
+        }
+      },
+      // 2. Текстовые IP-сервисы (редко попадают в списки AdBlock)
+      {
+        url: "https://icanhazip.com" + "/",
+        parse: async (res) => (await res.text()).trim()
+      },
+      {
+        url: "https://ip.sb" + "/ip",
+        parse: async (res) => (await res.text()).trim()
+      },
+      // 3. JSON-сервисы
+      {
+        url: "https://bigdatacloud.net" + "/data/client-ip",
+        parse: async (res) => (await res.json()).ipString
+      },
+      {
+        url: "https://api.ipify.org" + "?format=json",
+        parse: async (res) => (await res.json()).ip
+      },
+      {
+        url: "https://ipwho.is" + "/",
+        parse: async (res) => {
+          const d = await res.json();
+          return d.success ? d.ip : null;
+        }
+      },
+      {
+        url: "https://api.db-ip.com" + "/v2/free/self",
+        parse: async (res) => (await res.json()).ipAddress
+      }
+    ];
 
-  return "blocked_or_offline";
-}
+    ipFetchPromise = Promise.any(
+      endpoints.map(async (item) => {
+        const res = await fetchIpWithTimeout(item.url, 3500);
+        if (!res.ok) throw new Error("HTTP error");
+        const ip = await item.parse(res);
+        // Проверяем, что вернулся именно валидный IPv4 или IPv6, а не HTML-заглушка
+        if (!ip || ip.length < 7 || ip.length > 45 || ip.includes("<")) {
+          throw new Error("Invalid IP");
+        }
+        return ip;
+      })
+    )
+      .then((ip) => {
+        cachedUserIp = ip;
+        return ip;
+      })
+      .catch(() => {
+        ipFetchPromise = null;
+        return "blocked_or_offline";
+      });
+
+    return ipFetchPromise;
+  }
 
   document.getElementById("wiz-submit-all").onclick = async () => {
     const btn = document.getElementById("wiz-submit-all");

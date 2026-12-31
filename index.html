@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -927,6 +927,58 @@
     .zoom-close-circle { top: 8px; right: 8px; }
   }
   
+  .slider-name-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .crit-weight {
+    font-size: 12px;
+    color: #9e9587;
+    font-weight: normal;
+  }
+  .crit-help-btn {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #24201a;
+    border: 1px solid #524229;
+    color: #d4a359;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    flex-shrink: 0;
+  }
+  .crit-help-btn:hover,
+  .crit-help-btn.active {
+    background: #d4a359;
+    color: #161513;
+    border-color: #d4a359;
+  }
+  .crit-desc {
+    display: none;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: #b8ae9e;
+    background: #1c1915;
+    border-left: 2px solid #d4a359;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 0 6px 6px 0;
+  }
+  .crit-desc.open {
+    display: block;
+  }
+  .work-sub.has-total {
+    color: #d4a359;
+    font-weight: 600;
+  }
 </style>
 </head>
 <body>
@@ -2265,6 +2317,8 @@
     const wizDict = {
     ru: {
       sub: "Нажмите на картинку для увеличения • Оцените все 4 критерия",
+      subProgress: (rated) => `Нажмите на картинку для увеличения • Оценено ${rated} из 4`,
+      subTotal: (score, max) => `Итоговая оценка (с учётом весов): ${score} из ${max}`,
       prevTitle: "Предыдущая работа",
       nextTitle: "Следующая работа",
       rateHint: (d, t) => `Оцените все работы (оценено ${d} из ${t})`,
@@ -2277,6 +2331,8 @@
     },
     en: {
       sub: "Click thumbnail to zoom • Rate all 4 criteria",
+      subProgress: (rated) => `Click thumbnail to zoom • Rated ${rated} of 4`,
+      subTotal: (score, max) => `Weighted total score: ${score} of ${max}`,
       prevTitle: "Previous entry",
       nextTitle: "Next entry",
       rateHint: (d, t) => `Rate all entries (rated ${d} of ${t})`,
@@ -2289,6 +2345,8 @@
     },
     pl: {
       sub: "Kliknij miniaturę, aby powiększyć • Oceń wszystkie 4 kryteria",
+      subProgress: (rated) => `Kliknij miniaturę, aby powiększyć • Oceniono ${rated} z 4`,
+      subTotal: (score, max) => `Ocena końcowa (z wagami): ${score} z ${max}`,
       prevTitle: "Poprzednia praca",
       nextTitle: "Następna praca",
       rateHint: (d, t) => `Oceń wszystkie prace (oceniono ${d} z ${t})`,
@@ -2301,6 +2359,8 @@
     },
     de: {
       sub: "Vorschaubild zum Vergrößern anklicken • Bewerte alle 4 Kriterien",
+      subProgress: (rated) => `Vorschaubild zum Vergrößern anklicken • Bewertet ${rated} von 4`,
+      subTotal: (score, max) => `Gesamtbewertung (gewichtet): ${score} von ${max}`,
       prevTitle: "Vorheriger Beitrag",
       nextTitle: "Nächster Beitrag",
       rateHint: (d, t) => `Bewerte alle Beiträge (bewertet ${d} von ${t})`,
@@ -2314,11 +2374,99 @@
   };
 
   const criteriaList = [
-    { key: "c1", ru: "Сюжет и идея", en: "Story & Idea", pl: "Fabuła i pomysł", de: "Story & Idee" },
-    { key: "c2", ru: "Юмор и эмоции", en: "Humor & Emotion", pl: "Humor i emocje", de: "Humor & Emotionen" },
-    { key: "c3", ru: "Атмосфера", en: "Atmosphere", pl: "Atmosfera", de: "Atmosphäre" },
-    { key: "c4", ru: "Сложность постановки", en: "Technical Skill", pl: "Trudność inscenizacji", de: "Aufwand der Inszenierung" }
+    {
+      key: "c1",
+      weight: 0.30,
+      weightLabel: "30%",
+      ru: "Раскрытие темы и смысл",
+      en: "Theme & Meaning",
+      pl: "Realizacja tematu i sens",
+      de: "Themenbezug & Aussage",
+      desc: {
+        ru: "Насколько точно кадр попадает в тему конкурса и понятно ли по самой картинке (без длинного текста), что хотел показать автор.",
+        en: "How accurately the shot fits the contest theme and whether the author's message is clear from the image itself without a long text.",
+        pl: "Na ile dokładnie kadr trafia w temat konkursu i czy na podstawie samego obrazu (bez długiego opisu) wiadomo, co autor chciał pokazać.",
+        de: "Wie genau das Bild das Wettbewerbsthema trifft und ob ohne langen Text erkennbar ist, was der Autor zeigen wollte."
+      }
+    },
+    {
+      key: "c2",
+      weight: 0.30,
+      weightLabel: "30%",
+      ru: "Идея и оригинальность",
+      en: "Idea & Originality",
+      pl: "Pomysł i oryginalność",
+      de: "Idee & Originalität",
+      desc: {
+        ru: "Насколько свежо и интересно обыграна тема. Это может быть как глубокий лорный символ, так и забавная бытовая сценка или неожиданный взгляд на привычные вещи в игре.",
+        en: "How freshly and creatively the theme is interpreted — from a deep lore symbol to a funny everyday scene or an unexpected take on familiar things.",
+        pl: "Na ile świeżo i ciekawie ograno temat. Może to być zarówno głęboki symbol z lore, jak i zabawna scenka rodzajowa czy nieoczekiwane spojrzenie na znane elementy gry.",
+        de: "Wie frisch und interessant das Thema umgesetzt wurde – ob als tiefgründiges Lore-Symbol, witzige Alltagsszene oder unerwarteter Blick auf Vertrautes."
+      }
+    },
+    {
+      key: "c3",
+      weight: 0.20,
+      weightLabel: "20%",
+      ru: "Эмоции и атмосфера",
+      en: "Emotion & Atmosphere",
+      pl: "Emocje i atmosfera",
+      de: "Emotionen & Atmosphäre",
+      desc: {
+        ru: "Насколько кадр «цепляет» и погружает в мир игры: вызывает ли он улыбку, ностальгию, напряжение или желание подольше его разглядывать.",
+        en: "How much the shot hooks you and immerses you in the game world: whether it sparks a smile, nostalgia, tension, or a desire to study the details.",
+        pl: "Na ile kadr „chwyta” i wciąga w świat gry: czy wywołuje uśmiech, nostalgię, napięcie lub chęć dłuższego przyglądania się.",
+        de: "Wie sehr das Bild fesselt und in die Spielwelt eintauchen lässt: Weckt es ein Lächeln, Nostalgie, Spannung oder den Wunsch, es länger zu betrachten?"
+      }
+    },
+    {
+      key: "c4",
+      weight: 0.20,
+      weightLabel: "20%",
+      ru: "Композиция и постановка кадра",
+      en: "Composition & Staging",
+      pl: "Kompozycja i inscenizacja",
+      de: "Komposition & Inszenierung",
+      desc: {
+        ru: "Насколько красиво и аккуратно собран сам снимок: удачный ракурс, работа со светом, естественность позы и гармоничность всех элементов в кадре (независимо от того, снят он в чистой ванильной игре или с модами).",
+        en: "How cleanly and artfully the shot is composed: good camera angle, lighting, natural poses, and harmony of all elements (whether taken in vanilla or with mods).",
+        pl: "Na ile pięknie i starannie skomponowano samo ujęcie: udany kadr, gra świateł, naturalność póz i harmonia elementów (niezależnie od tego, czy to czysta gra, czy z modami).",
+        de: "Wie schön und sorgfältig die Aufnahme gestaltet ist: gelungener Blickwinkel, Lichtstimmung, natürliche Posen und Harmonie aller Elemente (egal ob Vanilla oder mit Mods)."
+      }
+    }
   ];
+  
+  function updateWorkSubHeader() {
+    const workState = wizState[wizIndex];
+    const wt = wizDict[currentLang] || wizDict.en;
+    const subEl = document.getElementById("wiz-work-sub");
+    if (!workState || !subEl) return;
+
+    let ratedCount = 0;
+    let weightedSum = 0;
+
+    criteriaList.forEach(crit => {
+      const item = workState[crit.key];
+      if (item && item.touched) {
+        ratedCount++;
+        weightedSum += item.val * crit.weight;
+      }
+    });
+
+    if (ratedCount === 0) {
+      subEl.classList.remove("has-total");
+      subEl.textContent = wt.sub;
+    } else if (ratedCount < criteriaList.length) {
+      subEl.classList.remove("has-total");
+      subEl.textContent = wt.subProgress(ratedCount);
+    } else {
+      subEl.classList.add("has-total");
+      const formatted = Number.isInteger(weightedSum)
+        ? weightedSum.toFixed(1)
+        : (Math.round(weightedSum * 10) / 10).toFixed(1);
+      subEl.textContent = wt.subTotal(formatted, MAX_SCORE);
+    }
+  }
 
   let wizIndex = 0;
   const wizState = contestWorks.map(() => ({
@@ -2369,6 +2517,7 @@
 
     document.getElementById("wiz-work-thumb").src = work.img;
     document.getElementById("wiz-work-title").textContent = cap.title ? `${cap.badge} — «${cap.title}»` : cap.badge;
+	updateWorkSubHeader();
     document.getElementById("wiz-work-sub").textContent = wt.sub;
 
     const prevW = document.getElementById("wiz-prev-btn");
@@ -2390,14 +2539,40 @@
       const labelDiv = document.createElement("div");
       labelDiv.className = "slider-label";
 
+      const nameGroup = document.createElement("div");
+      nameGroup.className = "slider-name-group";
+
       const nameSpan = document.createElement("span");
       nameSpan.textContent = crit[currentLang] || crit.en;
+
+      const weightSpan = document.createElement("span");
+      weightSpan.className = "crit-weight";
+      weightSpan.textContent = `(${crit.weightLabel})`;
+
+      const helpBtn = document.createElement("button");
+      helpBtn.type = "button";
+      helpBtn.className = "crit-help-btn";
+      helpBtn.textContent = "?";
+
+      const descDiv = document.createElement("div");
+      descDiv.className = "crit-desc";
+      descDiv.textContent = getLocalized(crit.desc, currentLang);
+
+      helpBtn.onclick = (e) => {
+        e.stopPropagation();
+        const isOpen = descDiv.classList.toggle("open");
+        helpBtn.classList.toggle("active", isOpen);
+      };
+
+      nameGroup.appendChild(nameSpan);
+      nameGroup.appendChild(weightSpan);
+      nameGroup.appendChild(helpBtn);
 
       const valSpan = document.createElement("span");
       valSpan.className = "val-badge" + (item.touched ? " touched" : "");
       valSpan.textContent = item.touched ? `${item.val} / ${MAX_SCORE}` : `— / ${MAX_SCORE}`;
 
-      labelDiv.appendChild(nameSpan);
+      labelDiv.appendChild(nameGroup);
       labelDiv.appendChild(valSpan);
 
       const wrap = document.createElement("div");
@@ -2446,6 +2621,7 @@
           else d.classList.remove("passed");
         });
 
+        updateWorkSubHeader();
         updateWizardProgress();
       };
 
@@ -2457,6 +2633,7 @@
       wrap.appendChild(input);
 
       row.appendChild(labelDiv);
+      row.appendChild(descDiv);
       row.appendChild(wrap);
       container.appendChild(row);
     });

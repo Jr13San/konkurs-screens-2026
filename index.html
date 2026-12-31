@@ -2957,15 +2957,7 @@ async function getBrowserFingerprint() {
     const endpoints = [
       // 1. Cloudflare Trace
       {
-        url: "https://www.cloudflare.com" + "/cdn-cgi/trace",
-        parse: async (res) => {
-          const text = await res.text();
-          const m = text.match(/ip=(.+)/);
-          return m ? m[1].trim() : null;
-        }
-      },
-      {
-        url: "https://1.1.1.1" + "/cdn-cgi/trace",
+        url: "https://www.cloudflare.com/cdn-cgi/trace",
         parse: async (res) => {
           const text = await res.text();
           const m = text.match(/ip=(.+)/);
@@ -2974,31 +2966,31 @@ async function getBrowserFingerprint() {
       },
       // 2. Текстовые IP-сервисы (редко попадают в списки AdBlock)
       {
-        url: "https://icanhazip.com" + "/",
+        url: "https://icanhazip.com/",
         parse: async (res) => (await res.text()).trim()
       },
       {
-        url: "https://ip.sb" + "/ip",
+        url: "https://api.ip.sb/ip",
         parse: async (res) => (await res.text()).trim()
       },
       // 3. JSON-сервисы
       {
-        url: "https://bigdatacloud.net" + "/data/client-ip",
+        url: "https://api.bigdatacloud.net/data/client-ip",
         parse: async (res) => (await res.json()).ipString
       },
       {
-        url: "https://api.ipify.org" + "?format=json",
+        url: "https://api.ipify.org?format=json",
         parse: async (res) => (await res.json()).ip
       },
       {
-        url: "https://ipwho.is" + "/",
+        url: "https://ipwho.is/",
         parse: async (res) => {
           const d = await res.json();
           return d.success ? d.ip : null;
         }
       },
       {
-        url: "https://api.db-ip.com" + "/v2/free/self",
+        url: "https://api.db-ip.com/v2/free/self",
         parse: async (res) => (await res.json()).ipAddress
       }
     ];

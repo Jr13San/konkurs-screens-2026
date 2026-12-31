@@ -2116,6 +2116,15 @@
     outEl.classList.remove('caption-visible');
 
     const targetSrc = getSlideFile(currentIndex);
+    // Сразу подгружаем следующий слайд, чтобы переход на него был мгновенным
+    if (currentIndex + 1 < slides.length) {
+      const nextSrc = getSlideFile(currentIndex + 1);
+      if (nextSrc && !imageCache[nextSrc]) {
+        loadImageFile(nextSrc).then((img) => {
+          if (slides[currentIndex + 1]?.blur && img) createBlurredImage(nextSrc, img);
+        });
+      }
+    }
     renderLayerContent(inEl, currentIndex);
 
     inEl.style.transition = 'none';
@@ -2138,17 +2147,29 @@
     }
 
     if (targetSrc && !imageCache[targetSrc]) {
-      outEl.style.transition = 'opacity 0.3s ease';
-      outEl.style.opacity = '0.15';
+      outEl.style.transition = 'opacity 0.25s ease';
+      outEl.style.opacity = '0'; // Полностью скрываем прошлый слайд, чтобы не было наложения
       inEl.style.opacity = '0';
       slideSpinner.style.display = 'block';
-      loadImageFile(targetSrc).then(() => {
-        if (currentIndex === index) {
-          renderLayerContent(inEl, currentIndex);
-          slideSpinner.style.display = 'none';
-          inEl.style.opacity = '1';
-          inEl.classList.add('caption-visible');
+
+      const requestedIndex = index;
+      loadImageFile(targetSrc).then((loadedImg) => {
+        // Если пользователь уже перелистнул на другой слайд, игнорируем устаревшую загрузку
+        if (currentIndex !== requestedIndex) return;
+
+        if (slides[requestedIndex].blur && loadedImg) {
+          createBlurredImage(targetSrc, loadedImg);
         }
+
+        renderLayerContent(inEl, requestedIndex);
+        slideSpinner.style.display = 'none';
+        outEl.style.transition = 'none';
+        outEl.style.opacity = '0';
+        inEl.style.zIndex = '2';
+        outEl.style.zIndex = '1';
+        inEl.style.transition = 'opacity 0.35s ease';
+        inEl.style.opacity = '1';
+        inEl.classList.add('caption-visible');
       });
       return;
     }

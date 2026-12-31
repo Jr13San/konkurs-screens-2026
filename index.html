@@ -1032,6 +1032,19 @@
     color: #d4a359;
     font-weight: 600;
   }
+  
+  #cf-turnstile-box iframe {
+    color-scheme: light !important;
+    forced-color-adjust: none !important;
+  }
+
+  /* Компенсация бага точек для Samsung Browser */
+  html.is-samsung #cf-turnstile-box {
+    filter: invert(0.91) hue-rotate(180deg);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  
 </style>
 </head>
 <body>
@@ -2916,9 +2929,13 @@ async function getBrowserFingerprint() {
       updateWizardProgress();
       return;
     }
+	const isSamsungBrowser = /SamsungBrowser/i.test(navigator.userAgent);
+	  if (isSamsungBrowser) {
+		document.documentElement.classList.add('is-samsung');
+	  }
     cfWidgetId = window.turnstile.render("#cf-turnstile-box", {
       sitekey: TURNSTILE_SITE_KEY,
-      theme: "dark",
+      theme: isSamsungBrowser ? "light" : "dark",
       language: currentLang,
       callback: function(token) {
         cfToken = token;

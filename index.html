@@ -938,13 +938,14 @@
     color: #9e9587;
     font-weight: normal;
   }
+  
   .crit-help-btn {
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
-    background: #24201a;
+    background: rgba(36, 32, 26, 0.8);
     border: 1px solid #524229;
-    color: #d4a359;
+    color: #b89456;
     font-size: 11px;
     font-weight: 700;
     line-height: 1;
@@ -952,29 +953,55 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     flex-shrink: 0;
   }
-  .crit-help-btn:hover,
+
+  /* Подсветка при наведении только на устройствах с мышью (не залипает на телефонах) */
+  @media (hover: hover) {
+    .crit-help-btn:hover {
+      border-color: #d4a359;
+      color: #f3d59b;
+      background: #241f18;
+    }
+  }
+
+  /* Активное состояние: контур + мягкое свечение вместо сплошной заливки */
   .crit-help-btn.active {
-    background: #d4a359;
-    color: #161513;
+    background: #261f14;
     border-color: #d4a359;
+    color: #f5d69c;
+    box-shadow: 0 0 8px rgba(212, 163, 89, 0.45), inset 0 0 4px rgba(212, 163, 89, 0.2);
+  }
+
+  /* Обёртка для плавного раскрытия любой высоты */
+  .crit-desc-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-bottom: 0;
+    transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.22s ease,
+                margin-bottom 0.28s ease;
+  }
+  .crit-desc-wrap.open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-bottom: 10px;
+  }
+  .crit-desc-inner {
+    overflow: hidden;
   }
   .crit-desc {
-    display: none;
     font-size: 12.5px;
     line-height: 1.45;
     color: #b8ae9e;
     background: #1c1915;
     border-left: 2px solid #d4a359;
     padding: 8px 10px;
-    margin-bottom: 8px;
     border-radius: 0 6px 6px 0;
   }
-  .crit-desc.open {
-    display: block;
-  }
+  
   .work-sub.has-total {
     color: #d4a359;
     font-weight: 600;
@@ -2554,14 +2581,24 @@
       helpBtn.className = "crit-help-btn";
       helpBtn.textContent = "?";
 
+      const descWrap = document.createElement("div");
+      descWrap.className = "crit-desc-wrap";
+
+      const descInner = document.createElement("div");
+      descInner.className = "crit-desc-inner";
+
       const descDiv = document.createElement("div");
       descDiv.className = "crit-desc";
       descDiv.textContent = getLocalized(crit.desc, currentLang);
 
+      descInner.appendChild(descDiv);
+      descWrap.appendChild(descInner);
+
       helpBtn.onclick = (e) => {
         e.stopPropagation();
-        const isOpen = descDiv.classList.toggle("open");
+        const isOpen = descWrap.classList.toggle("open");
         helpBtn.classList.toggle("active", isOpen);
+        if (!isOpen) helpBtn.blur();
       };
 
       nameGroup.appendChild(nameSpan);
@@ -2633,7 +2670,7 @@
       wrap.appendChild(input);
 
       row.appendChild(labelDiv);
-      row.appendChild(descDiv);
+      row.appendChild(descWrap);
       row.appendChild(wrap);
       container.appendChild(row);
     });

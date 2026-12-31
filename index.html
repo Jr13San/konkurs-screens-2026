@@ -2558,7 +2558,7 @@
   }
 
   function openVoteModal() {
-	alert('openVoteModal');
+	getUserIP(); // Запускаем определение IP в фоне сразу при открытии окна
     wizIndex = 0;
     voteModal.classList.add('open');
     renderWizard();

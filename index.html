@@ -750,8 +750,31 @@
     display: flex;
     align-items: center;
   }
-  .slider-row { margin-bottom: 18px; }
-  .slider-label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 7px; }
+  /* Карточка-группа для каждого критерия (в стиле верхней карточки работы) */
+  .slider-row {
+    background: #1b1814;
+    border: 1px solid #2b241b;
+    border-radius: 9px;
+    padding: 11px 13px 10px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s ease;
+  }
+  .slider-row.help-open {
+    border-color: #423624;
+  }
+  .slider-row:last-child {
+    margin-bottom: 0;
+  }
+  
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    margin-bottom: 7px;
+    gap: 8px;
+  }
+  
   .val-badge { font-weight: bold; color: #6e675c; transition: 0.2s; }
   .val-badge.touched { color: #d4a359; }
   .custom-slider-wrap { position: relative; height: 28px; display: flex; align-items: center; }
@@ -930,7 +953,7 @@
   .slider-name-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: wrap;
   }
   .crit-weight {
@@ -939,14 +962,15 @@
     font-weight: normal;
   }
   
+  /* Увеличенная кнопка подсказки (удобна и для мыши, и для смартфона) */
   .crit-help-btn {
-    width: 19px;
-    height: 19px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: rgba(36, 32, 26, 0.8);
+    background: rgba(36, 32, 26, 0.9);
     border: 1px solid #524229;
-    color: #b89456;
-    font-size: 11px;
+    color: #c7a263;
+    font-size: 12.5px;
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -962,19 +986,19 @@
     .crit-help-btn:hover {
       border-color: #d4a359;
       color: #f3d59b;
-      background: #241f18;
+      background: #29231a;
     }
   }
 
   /* Активное состояние: контур + мягкое свечение вместо сплошной заливки */
   .crit-help-btn.active {
-    background: #261f14;
+    background: #2b2215;
     border-color: #d4a359;
-    color: #f5d69c;
-    box-shadow: 0 0 8px rgba(212, 163, 89, 0.45), inset 0 0 4px rgba(212, 163, 89, 0.2);
+    color: #f7dba7;
+    box-shadow: 0 0 9px rgba(212, 163, 89, 0.45), inset 0 0 4px rgba(212, 163, 89, 0.22);
   }
 
-  /* Обёртка для плавного раскрытия любой высоты */
+  /* Плавное раскрытие текста внутри карточки критерия */
   .crit-desc-wrap {
     display: grid;
     grid-template-rows: 0fr;
@@ -987,7 +1011,7 @@
   .crit-desc-wrap.open {
     grid-template-rows: 1fr;
     opacity: 1;
-    margin-bottom: 10px;
+    margin-bottom: 9px;
   }
   .crit-desc-inner {
     overflow: hidden;
@@ -996,9 +1020,9 @@
     font-size: 12.5px;
     line-height: 1.45;
     color: #b8ae9e;
-    background: #1c1915;
+    background: rgba(16, 14, 12, 0.65);
     border-left: 2px solid #d4a359;
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-radius: 0 6px 6px 0;
   }
   
@@ -2495,6 +2519,8 @@
     }
   }
 
+  const openedHelpKeys = new Set();
+   
   let wizIndex = 0;
   const wizState = contestWorks.map(() => ({
     c1: { val: 1, touched: false },
@@ -2560,8 +2586,10 @@
 
     criteriaList.forEach(crit => {
       const item = workState[crit.key];
+      const isInitiallyOpen = openedHelpKeys.has(crit.key);
+
       const row = document.createElement("div");
-      row.className = "slider-row";
+      row.className = "slider-row" + (isInitiallyOpen ? " help-open" : "");
 
       const labelDiv = document.createElement("div");
       labelDiv.className = "slider-label";
@@ -2578,11 +2606,11 @@
 
       const helpBtn = document.createElement("button");
       helpBtn.type = "button";
-      helpBtn.className = "crit-help-btn";
+      helpBtn.className = "crit-help-btn" + (isInitiallyOpen ? " active" : "");
       helpBtn.textContent = "?";
 
       const descWrap = document.createElement("div");
-      descWrap.className = "crit-desc-wrap";
+      descWrap.className = "crit-desc-wrap" + (isInitiallyOpen ? " open" : "");
 
       const descInner = document.createElement("div");
       descInner.className = "crit-desc-inner";
@@ -2598,7 +2626,13 @@
         e.stopPropagation();
         const isOpen = descWrap.classList.toggle("open");
         helpBtn.classList.toggle("active", isOpen);
-        if (!isOpen) helpBtn.blur();
+        row.classList.toggle("help-open", isOpen);
+        if (isOpen) {
+          openedHelpKeys.add(crit.key);
+        } else {
+          openedHelpKeys.delete(crit.key);
+          helpBtn.blur();
+        }
       };
 
       nameGroup.appendChild(nameSpan);

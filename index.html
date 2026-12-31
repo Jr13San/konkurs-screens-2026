@@ -966,11 +966,13 @@
   .crit-help-btn {
     width: 24px;
     height: 24px;
+    padding: 1px 0 0 0;
     border-radius: 50%;
     background: rgba(36, 32, 26, 0.9);
     border: 1px solid #524229;
     color: #c7a263;
-    font-size: 12.5px;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -2570,8 +2572,7 @@
 
     document.getElementById("wiz-work-thumb").src = work.img;
     document.getElementById("wiz-work-title").textContent = cap.title ? `${cap.badge} — «${cap.title}»` : cap.badge;
-	updateWorkSubHeader();
-    document.getElementById("wiz-work-sub").textContent = wt.sub;
+    updateWorkSubHeader();
 
     const prevW = document.getElementById("wiz-prev-btn");
     const nextW = document.getElementById("wiz-next-btn");

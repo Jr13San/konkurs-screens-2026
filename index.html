@@ -960,17 +960,27 @@
   }
   
   
-  @media (max-width: 900px) and (orientation: landscape) {
+ @media (max-width: 950px) and (orientation: landscape) {
   .slide-caption {
-    padding: 16px 22px;
-    max-height: 80dvh;
+    padding: 14px 20px;
+    max-width: min(760px, 82vw);
+    max-height: 82dvh;
+  }
+  .caption-header {
+    margin-bottom: 4px;
   }
   .caption-title {
-    margin-bottom: 8px;
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .caption-text {
+    font-size: 14px;
+    line-height: 1.4;
   }
   .caption-hint {
-    margin-top: 12px;
+    margin-top: 10px;
     padding-top: 8px;
+    font-size: 12px;
   }
 }
   

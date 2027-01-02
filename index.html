@@ -995,7 +995,7 @@
     #prev-btn { left: 8px; }
     #next-btn { right: 8px; }
     #bottom-bar { bottom: 12px; padding: 5px 10px; gap: 6px; font-size: 13px; }
-    .slide-caption { padding: 20px 22px; max-width: 90vw; }
+    .slide-caption { padding: 18px 20px; max-width: calc(100vw - 98px); }
     .wizard-box { padding: 16px; }
     .zoom-close-circle { top: 8px; right: 8px; }
   }
@@ -1839,13 +1839,14 @@
   }
 
   
-  function fitCaptionCard(layerEl) {
+    function fitCaptionCard(layerEl) {
     const card = layerEl.querySelector('.slide-caption');
     const textEl = layerEl.querySelector('.caption-text');
     const hintEl = layerEl.querySelector('.caption-hint');
     if (!card || !textEl || !layerEl.classList.contains('has-caption')) return;
 
     const fullText = textEl.dataset.fullText || '';
+    const shortText = textEl.dataset.shortText || '';
     const t = uiDict[currentLang];
     const baseHint = (isMobileDevice && t.revealHintMobile) ? t.revealHintMobile : t.revealHint;
 
@@ -1855,42 +1856,54 @@
 
     if (!fullText) return;
 
-    // 1. Проверяем, помещается ли текст с обычными отступами
+    // 1. Пробуем полный текст с обычными отступами
     if (textEl.scrollHeight <= textEl.clientHeight + 1) return;
 
-    // 2. Включаем компактные отступы и перепроверяем
+    // 2. Пробуем полный текст с компактными отступами
     card.classList.add('is-compact');
     if (textEl.scrollHeight <= textEl.clientHeight + 1) return;
 
-    // 3. Текст не поместился — добавляем строку про поворот экрана в футер до расчёта обрезки
-    if (hintEl && t.truncatedHint) {
+    // 3. Если есть короткая версия для компактных экранов — пробуем её
+    let activeSource = fullText;
+    if (shortText) {
+      card.classList.remove('is-compact');
+      textEl.textContent = shortText;
+      if (textEl.scrollHeight <= textEl.clientHeight + 1) return;
+
+      card.classList.add('is-compact');
+      if (textEl.scrollHeight <= textEl.clientHeight + 1) return;
+
+      activeSource = shortText;
+    }
+
+    // 4. Подсказку о повороте показываем ТОЛЬКО если экран сейчас в горизонтальном положении
+    const isLandscape = window.innerWidth > window.innerHeight;
+    if (isLandscape && hintEl && t.truncatedHint) {
       hintEl.innerHTML = `<div class="caption-rotate-note">${escapeHtml(t.truncatedHint)}</div><div>${escapeHtml(baseHint)}</div>`;
     }
 
-    // 4. Бинарным поиском подбираем длину и ставим [...]
-    let low = 0;
-    let high = fullText.length;
-    let best = '';
+    // 5. Точный подбор по границам слов (без пустой строки снизу)
+    const words = activeSource.split(/(\s+)/);
+    let low = 1;
+    let high = words.length;
+    let bestText = '';
 
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
-      const slice = fullText.slice(0, mid).replace(/[\s.,;:!?—–-]+$/u, '');
-      textEl.innerHTML = `${escapeHtml(slice)}<span class="caption-ellipsis">…</span>`;
+      const candidate = words.slice(0, mid).join('').replace(/[\s.,;:!?—–-]+$/u, '');
+      textEl.innerHTML = `${escapeHtml(candidate)}<span class="caption-ellipsis">…</span>`;
 
       if (textEl.scrollHeight <= textEl.clientHeight + 1) {
-        best = slice;
+        bestText = candidate;
         low = mid + 1;
       } else {
         high = mid - 1;
       }
     }
 
-    const lastSpace = best.lastIndexOf(' ');
-    if (lastSpace > best.length * 0.7) {
-      best = best.slice(0, lastSpace).replace(/[\s.,;:!?—–-]+$/u, '');
-    }
-    textEl.innerHTML = `${escapeHtml(best)}<span class="caption-ellipsis">…</span>`;
+    textEl.innerHTML = `${escapeHtml(bestText)}<span class="caption-ellipsis">…</span>`;
   }
+
 
   function escapeHtml(str) {
     return str
@@ -1978,9 +1991,10 @@
       layerEl.querySelector('.caption-title').textContent = capData.title || '';
 	  
       const textEl = layerEl.querySelector('.caption-text');
-	  textEl.dataset.fullText = capData.text || '';
-	  textEl.textContent = capData.text || '';
-	  requestAnimationFrame(() => fitCaptionCard(layerEl));
+      textEl.dataset.fullText = capData.text || '';
+      textEl.dataset.shortText = capData.shortText || '';
+      textEl.textContent = capData.text || '';
+      requestAnimationFrame(() => fitCaptionCard(layerEl));
 
       const t = uiDict[currentLang];
       layerEl.querySelector('.caption-hint').textContent = (isMobileDevice && t.revealHintMobile) ? t.revealHintMobile : t.revealHint;

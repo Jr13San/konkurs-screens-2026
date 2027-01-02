@@ -296,37 +296,37 @@
   }
   
   /* Карточка с описанием работы поверх размытого фона */
-  .slide-caption {
+ .slide-caption {
     position: relative;
     z-index: 2;
-    max-width: min(760px, 86vw);
-	max-height: 84vh;
-    max-height: 84dvh;
-    overflow-y: auto;
+    max-width: min(760px, calc(100vw - 120px));
+    max-height: calc(100dvh - 96px);
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
     padding: 28px 34px;
     background: rgba(14, 14, 16, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 14px;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
     text-align: left;
-    display: none;
     opacity: 0;
     transform: translateY(14px);
     transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  
-  
-  .slide-layer.has-caption .slide-caption { display: block; }
+  .slide-layer.has-caption .slide-caption { display: flex; }
   .slide-layer.has-caption.caption-visible .slide-caption {
     opacity: 1;
     transform: translateY(0);
   }
+
   .caption-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 10px;
+    flex-shrink: 0;
   }
   .caption-badge {
     font-size: 12px;
@@ -351,21 +351,57 @@
     line-height: 1.25;
     margin-bottom: 14px;
     color: #fff;
+    flex-shrink: 0;
   }
   .caption-text {
     font-size: clamp(15px, 1.4vw, 18px);
-    line-height: 1.6;
+    line-height: 1.55;
     color: #e5e7eb;
     white-space: pre-line;
+    overflow: hidden;
+    min-height: 0;
   }
   .caption-hint {
-    margin-top: 20px;
+    margin-top: 18px;
     padding-top: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
     font-size: 13px;
     color: #9ca3af;
+    flex-shrink: 0;
   }
-
+  /* Компактный режим, включаемый автоматически при большом объёме текста */
+  .slide-caption.is-compact {
+    padding: 16px 22px;
+  }
+  .slide-caption.is-compact .caption-header {
+    margin-bottom: 4px;
+  }
+  .slide-caption.is-compact .caption-title {
+    margin-bottom: 8px;
+  }
+  .slide-caption.is-compact .caption-text {
+    line-height: 1.32;
+  }
+  .slide-caption.is-compact .caption-hint {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  
+  /* Бейдж обрезки текста в тонкой рамке */
+  .caption-ellipsis {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    font-size: 0.85em;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--highlight-cream);
+    border: 1px solid rgba(255, 242, 204, 0.45);
+    border-radius: 4px;
+    background: rgba(255, 242, 204, 0.08);
+    vertical-align: baseline;
+  }
+  
   /* Слайд-заставка на чёрном фоне */
   .slide-intermission {
     position: absolute;
@@ -961,28 +997,24 @@
   
   
  @media (max-width: 950px) and (orientation: landscape) {
-  .slide-caption {
-    padding: 14px 20px;
-    max-width: min(760px, 82vw);
-    max-height: 82dvh;
+    .slide-caption {
+      max-width: min(760px, calc(100vw - 124px));
+      max-height: calc(100dvh - 76px);
+      margin-bottom: 24px; /* приподнимаем над #bottom-bar */
+      padding: 16px 22px;
+    }
+    .slide-caption .caption-header { margin-bottom: 4px; }
+    .slide-caption .caption-title { font-size: 18px; margin-bottom: 8px; }
+    .slide-caption .caption-text { font-size: 14px; line-height: 1.45; }
+    .slide-caption .caption-hint { margin-top: 10px; padding-top: 8px; font-size: 12px; }
+
+    .slide-caption.is-compact {
+      padding: 12px 18px;
+    }
+    .slide-caption.is-compact .caption-title { margin-bottom: 5px; }
+    .slide-caption.is-compact .caption-text { font-size: 13.5px; line-height: 1.28; }
+    .slide-caption.is-compact .caption-hint { margin-top: 7px; padding-top: 6px; }
   }
-  .caption-header {
-    margin-bottom: 4px;
-  }
-  .caption-title {
-    font-size: 18px;
-    margin-bottom: 6px;
-  }
-  .caption-text {
-    font-size: 14px;
-    line-height: 1.4;
-  }
-  .caption-hint {
-    margin-top: 10px;
-    padding-top: 8px;
-    font-size: 12px;
-  }
-}
   
   
   .slider-name-group {
@@ -1331,7 +1363,7 @@
       introTitle: getContestTitle('ru'),
       introP1Html: 'Для лучшего погружения нажмите <span class="hl-cream">«Смотреть презентацию во весь экран»</span> внизу — или просто кликните по экрану, чтобы перейти к работам участников.',
       introP1HtmlMobile: 'Для лучшего погружения нажмите <span class="hl-cream">«Смотреть презентацию во весь экран»</span> внизу — или просто коснитесь экрана, чтобы перейти к работам участников.',
-	  introP2Html: 'Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.<span class="intro-note">💡 Если на смартфоне изображение кажется затемнённым, переключите тему браузера на светлую.</span>',
+	  introP2Html: 'Каждая работа представлена в два шага: сначала идёт название и описание на размытом фоне, а следующим кадром открывается сам скриншот.<span class="intro-note">💡 Если на смартфоне изображение кажется затемнённым, переключите тему браузера на светлую.</span><span class="intro-note">📐 Если в описании работы в конце появился значок <b>[…]</b> — поверните телефон вертикально, чтобы дочитать текст целиком.</span>',
       introCtrlTitle: "Управление в режиме просмотра:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Вперёд:</span> Пробел, клик мышью или стрелка →',
@@ -1368,7 +1400,7 @@
       introTitle: getContestTitle('en'),
       introP1Html: 'For the best experience, click <span class="hl-cream">«Watch presentation in fullscreen»</span> below — or simply click anywhere on the screen to go to the entries.',
       introP1HtmlMobile: 'For the best experience, tap <span class="hl-cream">«Watch presentation in fullscreen»</span> below — or simply tap anywhere on the screen to go to the entries.',
-	  introP2Html: 'Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.<span class="intro-note">💡 Tip: if the screen looks overly darkened on mobile, switch your browser theme to light mode.</span>',
+	  introP2Html: 'Each entry is presented in two steps: first the title and description on a blurred background, followed by the full screenshot.<span class="intro-note">💡 Tip: if the screen looks overly darkened on mobile, switch your browser theme to light mode.</span><span class="intro-note">📐 If a <b>[…]</b> badge appears at the end of an entry's description, rotate your phone vertically to read the full text.</span>',
       introCtrlTitle: "Viewer Controls:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Next:</span> Spacebar, mouse click, or → arrow',
@@ -1405,7 +1437,7 @@
       introTitle: getContestTitle('pl'),
       introP1Html: 'Dla najlepszych wrażeń kliknij <span class="hl-cream">«Oglądaj prezentację na pełnym ekranie»</span> na dole — lub po prostu kliknij ekran, aby przejść do prac uczestników.',
       introP1HtmlMobile: 'Dla najlepszych wrażeń dotknij <span class="hl-cream">«Oglądaj prezentację na pełnym ekranie»</span> na dole — lub po prostu dotknij ekranu, aby przejść do prac uczestników.',
-	  introP2Html: 'Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.<span class="intro-note">💡 Wskazówka: jeśli na telefonie obraz wydaje się zbyt ciemny, przełącz motyw przeglądarki na jasny.</span>',
+	  introP2Html: 'Każda praca jest prezentowana w dwóch krokach: najpierw tytuł i opis na rozmytym tle, a następnie pełny zrzut ekranu.<span class="intro-note">💡 Wskazówka: jeśli na telefonie obraz wydaje się zbyt ciemny, przełącz motyw przeglądarki na jasny.</span><span class="intro-note">📐 Jeśli na końcu opisu pracy pojawi się znak <b>[…]</b> — obróć telefon pionowo, aby przeczytać cały tekst.</span>',
       introCtrlTitle: "Sterowanie w trybie przeglądania:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Dalej:</span> Spacja, kliknięcie myszą lub strzałka →',
@@ -1442,7 +1474,7 @@
       introTitle: getContestTitle('de'),
       introP1Html: 'Für das beste Erlebnis klicke unten auf <span class="hl-cream">«Präsentation im Vollbild ansehen»</span> — oder klicke einfach auf den Bildschirm, um zu den Beiträgen zu gelangen.',
       introP1HtmlMobile: 'Für das beste Erlebnis tippe unten auf <span class="hl-cream">«Präsentation im Vollbild ansehen»</span> — oder tippe einfach auf den Bildschirm, um zu den Beiträgen zu gelangen.',
-	  introP2Html: 'Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.<span class="intro-note">💡 Tipp: Falls das Bild auf dem Smartphone zu dunkel wirkt, wechsle zum hellen Browser-Design.</span>',
+	  introP2Html: 'Jeder Beitrag wird in zwei Schritten gezeigt: zuerst Titel und Beschreibung auf unscharfem Hintergrund, danach der vollständige Screenshot.<span class="intro-note">💡 Tipp: Falls das Bild auf dem Smartphone zu dunkel wirkt, wechsle zum hellen Browser-Design.</span><span class="intro-note">📐 Wenn am Ende einer Beschreibung das Zeichen <b>[…]</b> erscheint, drehe dein Smartphone hochkant, um den gesamten Text zu lesen.</span>',
       introCtrlTitle: "Steuerung im Ansichtsmodus:",
       introCtrlItemsHtml: [
         '<span class="intro-ctrl-key">Weiter:</span> Leertaste, Mausklick oder Pfeil →',
@@ -1797,6 +1829,61 @@
     return loadingPromises[src];
   }
 
+  
+  function fitCaptionCard(layerEl) {
+    const card = layerEl.querySelector('.slide-caption');
+    const textEl = layerEl.querySelector('.caption-text');
+    if (!card || !textEl || !layerEl.classList.contains('has-caption')) return;
+
+    const fullText = textEl.dataset.fullText || '';
+    card.classList.remove('is-compact');
+    textEl.textContent = fullText;
+
+    if (!fullText) return;
+
+    // 1. Проверяем, помещается ли текст с обычными отступами
+    if (textEl.scrollHeight <= textEl.clientHeight + 1) return;
+
+    // 2. Включаем компактные отступы и перепроверяем
+    card.classList.add('is-compact');
+    if (textEl.scrollHeight <= textEl.clientHeight + 1) return;
+
+    // 3. Если текст всё равно не влезает — бинарным поиском подбираем длину и ставим [...]
+    let low = 0;
+    let high = fullText.length;
+    let best = '';
+
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      let slice = fullText.slice(0, mid).replace(/[\s.,;:!?—–-]+$/u, '');
+      textEl.innerHTML = `${escapeHtml(slice)}<span class="caption-ellipsis">…</span>`;
+
+      if (textEl.scrollHeight <= textEl.clientHeight + 1) {
+        best = slice;
+        low = mid + 1;
+      } else {
+        high = mid - 1;
+      }
+    }
+
+    // Откатываемся до границы целого слова, чтобы не обрывать слово посередине
+    const lastSpace = best.lastIndexOf(' ');
+    if (lastSpace > best.length * 0.7) {
+      best = best.slice(0, lastSpace).replace(/[\s.,;:!?—–-]+$/u, '');
+    }
+    textEl.innerHTML = `${escapeHtml(best)}<span class="caption-ellipsis">…</span>`;
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  
+  
+  
+  
   function renderLayerContent(layerEl, index) {
     const slide = slides[index];
     const imgEl = layerEl.querySelector('.slide-img');
@@ -1871,7 +1958,12 @@
       stepEl.textContent = capData.step || '';
       stepEl.style.display = capData.step ? 'inline-block' : 'none';
       layerEl.querySelector('.caption-title').textContent = capData.title || '';
-      layerEl.querySelector('.caption-text').textContent = capData.text || '';
+	  
+      const textEl = layerEl.querySelector('.caption-text');
+	  textEl.dataset.fullText = capData.text || '';
+	  textEl.textContent = capData.text || '';
+	  requestAnimationFrame(() => fitCaptionCard(layerEl));
+
       const t = uiDict[currentLang];
       layerEl.querySelector('.caption-hint').textContent = (isMobileDevice && t.revealHintMobile) ? t.revealHintMobile : t.revealHint;
     }
@@ -2035,6 +2127,12 @@
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', positionIntroElements);
   }
+  
+  window.addEventListener('resize', () => {
+  positionIntroElements();
+  const curLayer = activeLayer === 'a' ? layerA : layerB;
+  fitCaptionCard(curLayer);
+});
 
   function updateUIState() {
     const isFs = Boolean(document.fullscreenElement);
